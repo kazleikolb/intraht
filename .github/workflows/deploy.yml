@@ -1,0 +1,134 @@
+name: Deploy auf IONOS
+
+# Läuft bei jedem Push auf main und manuell (Actions → "Deploy auf IONOS" → Run workflow).
+# Manuell gibt es einen Probelauf ("dry_run"), der nur anzeigt, was hochgeladen würde.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Probelauf: nur anzeigen, nichts hochladen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ionos
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+
+      - name: PHP-Syntax
+        run: |
+          fail=0
+          for f in $(git ls-files '*.php'); do php -l "$f" >/dev/null || fail=1; done
+          exit $fail
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - name: Gebautes CSS und Versionsnummern aktuell?
+        working-directory: tools
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          if ! git diff --quiet; then
+            echo "::error::CSS/JS oder Versionsnummern sind nicht aktuell. Lokal 'cd tools && npm run build' ausführen und die Änderungen committen."
+            git --no-pager diff --stat
+            exit 1
+          fi
+
+  deploy:
+    name: Hochladen per SFTP
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SFTP_HOST: ${{ secrets.SFTP_HOST }}
+      SFTP_USER: ${{ secrets.SFTP_USER }}
+      SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+      SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+      SFTP_PORT: ${{ vars.SFTP_PORT || '22' }}
+      SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - name: Zugangsdaten vorhanden?
+        id: cfg
+        run: |
+          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$SFTP_PASSWORD" ] || [ -z "$SFTP_REMOTE_DIR" ]; then
+            echo "::warning::Deploy übersprungen: SFTP_HOST, SFTP_USER, SFTP_PASSWORD (Secrets) und SFTP_REMOTE_DIR (Variable) sind nicht alle gesetzt. Siehe README, Abschnitt 'Automatisches Deployment'."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.configured == 'true'
+
+      - name: lftp installieren
+        if: steps.cfg.outputs.configured == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Server-Schlüssel (Host Key) vorbereiten
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          if [ -n "$SFTP_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SFTP_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            echo "Host Key aus Secret SFTP_KNOWN_HOSTS verwendet."
+          else
+            ssh-keyscan -p "$SFTP_PORT" -t ed25519,rsa,ecdsa "$SFTP_HOST" > ~/.ssh/known_hosts 2>/dev/null
+            echo "::notice::Kein SFTP_KNOWN_HOSTS gesetzt, Host Key wurde beim Lauf abgefragt (weniger sicher). Fingerabdrücke:"
+            ssh-keygen -lf ~/.ssh/known_hosts
+          fi
+          [ -s ~/.ssh/known_hosts ] || { echo "::error::Kein Host Key für $SFTP_HOST:$SFTP_PORT erhalten."; exit 1; }
+
+      - name: Hochladen (ohne tools/, .git, .github, config.local.php)
+        if: steps.cfg.outputs.configured == 'true'
+        run: |
+          # Nie hochladen oder auf dem Server anfassen:
+          #  - config/config.local.php (liegt nur auf dem Server, Zugangsdaten!)
+          #  - tools/, .github/, .git*, README.md (nur für die Entwicklung)
+          # Es wird NICHTS auf dem Server gelöscht (kein --delete).
+          DRY=""; [ "$DRY_RUN" = "true" ] && DRY="--dry-run"
+          # Zugangsdaten über -u (nicht im Befehlstext), damit Sonderzeichen im Passwort nichts zerbrechen.
+          # GitHub maskiert Secrets in den Logs automatisch.
+          lftp -p "$SFTP_PORT" -u "$SFTP_USER,$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm no;
+            set sftp:connect-program 'ssh -a -x -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o StrictHostKeyChecking=yes -o PreferredAuthentications=password';
+            set net:max-retries 3; set net:timeout 30;
+            mirror -R --verbose --parallel=4 $DRY \
+              --exclude-glob .git/ --exclude-glob .git* --exclude-glob .github/ \
+              --exclude-glob tools/ --exclude-glob README.md \
+              --exclude-glob config/config.local.php \
+              . \"$SFTP_REMOTE_DIR\";
+            bye"
+
+      - name: Schnelltest der Seite
+        if: steps.cfg.outputs.configured == 'true' && env.DRY_RUN != 'true' && env.SITE_URL != ''
+        run: |
+          sleep 5
+          SITE="${SITE_URL%/}"
+          code=$(curl -s -o /tmp/me.json -w '%{http_code}' "$SITE/api/me.php")
+          echo "api/me.php -> HTTP $code: $(head -c 120 /tmp/me.json)"
+          # Erwartet: 401 und JSON (PHP läuft, Datei ist neu). Alles andere ist ein Warnsignal.
+          [ "$code" = "401" ] && grep -q '"success":false' /tmp/me.json
+          css=$(curl -s "$SITE/assets/css/app.css" | grep -c 'sheet-open' || true)
+          echo "Mobile-CSS erreichbar: $css Treffer"
+          [ "$css" -ge 1 ]
