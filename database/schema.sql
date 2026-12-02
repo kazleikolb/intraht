@@ -228,7 +228,3 @@ ALTER TABLE tasks
   ADD COLUMN source ENUM('manual','weekly') NOT NULL DEFAULT 'manual' AFTER priority,
   ADD COLUMN weekly_id INT DEFAULT NULL,
   ADD CONSTRAINT fk_tasks_weekly FOREIGN KEY (weekly_id) REFERENCES weeklies(id) ON DELETE SET NULL;
-
--- Migration 003 (bei Neuinstallation direkt enthalten)
-ALTER TABLE auth_tokens ADD INDEX idx_token_hash (token_hash);
-ALTER TABLE users ADD COLUMN password_changed_at DATETIME DEFAULT NULL;
