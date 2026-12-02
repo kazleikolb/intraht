@@ -23,8 +23,6 @@ if ($email === '' || $password === '') {
 
 $pdo = db();
 
-$pdo->exec('DELETE FROM login_attempts WHERE created_at < (NOW() - INTERVAL 1 DAY)');
-
 $stmt = $pdo->prepare(
     'SELECT COUNT(*) FROM login_attempts
      WHERE created_at > (NOW() - INTERVAL ' . WINDOW_MINUTES . ' MINUTE) AND (email = ? OR ip = ?)'
@@ -35,7 +33,7 @@ if ((int)$stmt->fetchColumn() >= MAX_FAILURES) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT id, password_hash, language, password_changed_at FROM users
+    'SELECT id, password_hash, language FROM users
      WHERE email = ? AND is_active = 1 AND deleted_at IS NULL'
 );
 $stmt->execute([$email]);
@@ -61,7 +59,6 @@ $pdo->prepare('UPDATE users SET last_login_at = NOW(), language = ? WHERE id = ?
 start_session();
 session_regenerate_id(true);
 $_SESSION['user_id'] = (int)$user['id'];
-$_SESSION['pwd_at'] = (string)($user['password_changed_at'] ?? '');
 
 if ($remember) {
     $days = (int)(app_config()['session_lifetime_days'] ?? 30);

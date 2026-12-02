@@ -10,14 +10,7 @@ const containerQueries = require("@tailwindcss/container-queries");
 
 const root = path.resolve(__dirname, "..");
 const nm = path.join(__dirname, "node_modules");
-// name = Ausgabedatei, config = Tailwind-Konfiguration, content = HTML-Dateien, die gescannt werden
-const pages = [
-  { name: "auth", config: "index", content: ["index.html", "forgot-password.html", "reset-password.html", "impressum.html", "datenschutz.html"] },
-  { name: "dashboard", config: "dashboard", content: ["dashboard.html"] },
-  { name: "tasks", config: "tasks", content: ["tasks.html"] },
-  { name: "weeklies", config: "weeklies", content: ["weeklies.html"] },
-  { name: "team", config: "tasks", content: ["team.html"] }
-];
+const pages = ["index", "dashboard", "tasks", "weeklies"];
 
 function copy(from, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -30,16 +23,16 @@ function minify(css) {
 
 (async () => {
   for (const page of pages) {
-    const cfg = require(path.join(__dirname, "configs", page.config + ".js"));
+    const cfg = require(path.join(__dirname, "configs", page + ".js"));
     const config = {
       ...cfg,
-      content: [...page.content.map((f) => path.join(root, f)), path.join(root, "assets/js/intraht.js")],
+      content: [path.join(root, page + ".html"), path.join(root, "assets/js/intraht.js")],
       plugins: [forms, containerQueries]
     };
     const out = await postcss([tailwind(config)]).process("@tailwind base;@tailwind components;@tailwind utilities;", { from: undefined });
-    const file = path.join(root, "assets/css", page.name + ".css");
+    const file = path.join(root, "assets/css", page + ".css");
     fs.writeFileSync(file, minify(out.css));
-    console.log(page.name + ".css", (fs.statSync(file).size / 1024).toFixed(1) + " KB");
+    console.log(page + ".css", (fs.statSync(file).size / 1024).toFixed(1) + " KB");
   }
 
   // Schriften lokal (DSGVO: keine Anfragen an Google, funktioniert offline)

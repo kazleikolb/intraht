@@ -68,7 +68,6 @@
     try {
       const r = await Api.get("api/me.php");
       Session.user = r.user;
-      addTeamNav(r.user);
       return r.user;
     } catch (e) {
       window.location.href = LOGIN_PAGE;
@@ -239,23 +238,6 @@
       `<a href="${n.href}" class="${n.href === page ? "active" : ""}"${n.href === page ? ' aria-current="page"' : ""}>` +
       `<span class="material-symbols-outlined">${n.icon}</span>${n.label}</a>`).join("");
     document.body.appendChild(nav);
-  }
-
-  /** „Team“-Verwaltung nur für Geschäftsführung/Admins in Sidebar und mobiler Navigation anzeigen. */
-  function addTeamNav(user) {
-    if (!["superadmin", "executive", "admin"].includes(user.role)) return;
-    const page = location.pathname.split("/").pop();
-    const side = document.querySelector("aside.fixed nav");
-    if (side && !side.querySelector('a[href="team.html"]')) {
-      side.insertAdjacentHTML("beforeend",
-        `<a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="team.html">` +
-        `<span class="material-symbols-outlined text-[18px]">groups</span> Team</a>`);
-    }
-    const bottom = document.querySelector(".ih-bottom-nav");
-    if (bottom && !bottom.querySelector('a[href="team.html"]')) {
-      bottom.insertAdjacentHTML("beforeend",
-        `<a href="team.html" class="${page === "team.html" ? "active" : ""}"><span class="material-symbols-outlined">groups</span>Team</a>`);
-    }
   }
 
   function registerServiceWorker() {

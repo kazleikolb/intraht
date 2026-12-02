@@ -81,15 +81,12 @@ function current_user(): ?array
     $user = null;
     if (!empty($_SESSION['user_id'])) {
         $stmt = db()->prepare(
-            'SELECT u.id, u.email, u.first_name, u.last_name, u.language, u.password_changed_at, r.name AS role, r.label AS role_label
+            'SELECT u.id, u.email, u.first_name, u.last_name, u.language, r.name AS role, r.label AS role_label
              FROM users u JOIN roles r ON r.id = u.role_id
              WHERE u.id = :id AND u.is_active = 1 AND u.deleted_at IS NULL'
         );
         $stmt->execute(['id' => $_SESSION['user_id']]);
         $user = $stmt->fetch() ?: null;
-        if ($user !== null && (string)($_SESSION['pwd_at'] ?? '') !== (string)($user['password_changed_at'] ?? '')) {
-            $user = null; // Passwort wurde seit dem Login geändert
-        }
         if ($user === null) {
             $_SESSION = [];
         }

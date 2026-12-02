@@ -21,7 +21,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/css/fonts.css" />
-  <link rel="stylesheet" href="assets/css/auth.css" />
+  <link rel="stylesheet" href="assets/css/index.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -155,9 +155,9 @@
       </p>
 
       <div class="flex flex-wrap justify-center gap-6 md:gap-8">
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="datenschutz.html">Datenschutz</a>
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html">Impressum</a>
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html#kontakt">Support</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Datenschutz</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Impressum</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Support</a>
       </div>
     </div>
   </footer>
@@ -242,10 +242,6 @@
     document.querySelectorAll(".language-btn").forEach((button) => {
       button.addEventListener("click", () => setLanguage(button.dataset.lang));
     });
-
-    if (new URLSearchParams(location.search).has("set")) {
-      showMessage("Passwort gespeichert. Bitte melden Sie sich an.", "success");
-    }
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
