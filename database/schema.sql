@@ -210,3 +210,25 @@ CREATE TABLE activity_log (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (actor_id) REFERENCES users(id)
 );
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_login_email (email, created_at),
+  INDEX idx_login_ip (ip, created_at)
+);
+
+-- Migration 002 (bei Neuinstallation direkt enthalten)
+ALTER TABLE weeklies
+  ADD COLUMN week_start DATE DEFAULT NULL,
+  ADD UNIQUE KEY uq_weekly_week (week_start);
+
+ALTER TABLE tasks
+  ADD COLUMN source ENUM('manual','weekly') NOT NULL DEFAULT 'manual' AFTER priority,
+  ADD COLUMN weekly_id INT DEFAULT NULL,
+  ADD CONSTRAINT fk_tasks_weekly FOREIGN KEY (weekly_id) REFERENCES weeklies(id) ON DELETE SET NULL;
+
+-- Migration 003 (bei Neuinstallation direkt enthalten)
+ALTER TABLE auth_tokens ADD INDEX idx_token_hash (token_hash);
+ALTER TABLE users ADD COLUMN password_changed_at DATETIME DEFAULT NULL;

@@ -6,35 +6,9 @@
 
   <title>IntraHT | Dashboard</title>
 
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+  <script src="assets/js/vendor/Sortable.min.js"></script>
 
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            primary: "#000000",
-            background: "#fdf8f8",
-            secondary: "#5d5f5f",
-            outline: "#747878",
-            "outline-variant": "#c4c7c7",
-            "surface-container": "#f1edec",
-            "surface-container-low": "#f7f3f2",
-            "modern-orange": "#f97316",
-            error: "#ba1a1a"
-          },
-          fontFamily: {
-            sans: ["Inter", "sans-serif"]
-          }
-        }
-      }
-    };
-  </script>
 
   <style>
     body {
@@ -68,6 +42,17 @@
       opacity: 0.35;
     }
   </style>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/dashboard.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css" />
 </head>
 
 <body class="flex min-h-screen overflow-x-hidden text-zinc-950">
@@ -100,44 +85,7 @@
         <span class="material-symbols-outlined">assignment_turned_in</span>
         <span>Aufgaben</span>
       </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="crisis.html">
-        <span class="material-symbols-outlined">emergency_home</span>
-        <span>Krisenmanagement</span>
-      </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="workflows.html">
-        <span class="material-symbols-outlined">account_tree</span>
-        <span>Wenn-Dann-Builder</span>
-      </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="calendar.html">
-        <span class="material-symbols-outlined">calendar_month</span>
-        <span>Kalender</span>
-      </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="search.html">
-        <span class="material-symbols-outlined">manage_search</span>
-        <span>Suche</span>
-      </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="notifications.html">
-        <span class="material-symbols-outlined">notifications</span>
-        <span>Mitteilungen</span>
-      </a>
     </nav>
-
-    <div class="px-3 pt-4 border-t border-zinc-100 space-y-1">
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="archive.html">
-        <span class="material-symbols-outlined">inventory_2</span>
-        <span>Archiv</span>
-      </a>
-
-      <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50" href="settings.html">
-        <span class="material-symbols-outlined">settings</span>
-        <span>Einstellungen</span>
-      </a>
-    </div>
   </aside>
 
   <main class="flex-1 ml-64 min-h-screen">
@@ -145,16 +93,6 @@
     <header class="fixed top-0 right-0 left-64 z-50 flex items-center justify-between px-6 h-14 bg-white/80 backdrop-blur-md border-b border-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)] text-sm">
       <div class="flex items-center gap-6">
         <span class="text-lg font-black tracking-tighter">IntraHT</span>
-
-        <div class="hidden md:flex items-center gap-2 w-[420px]">
-          <span class="material-symbols-outlined text-zinc-400 text-[20px]">search</span>
-          <input
-            id="globalSearch"
-            class="w-full border-0 bg-zinc-50 text-sm focus:ring-0"
-            placeholder="Aufgaben, Krisen, Regeln, Entscheidungen suchen..."
-            type="search"
-          />
-        </div>
       </div>
 
       <div class="flex items-center gap-3">
@@ -166,15 +104,7 @@
           Neue Aufgabe
         </button>
 
-        <button id="quickCrisisButton" class="bg-black text-white px-3 py-1.5 rounded text-xs font-bold active:scale-95 transition-transform">
-          Neuer Krisenfall
-        </button>
-
         <div class="flex items-center gap-3 border-l pl-4 border-zinc-200">
-          <a href="notifications.html" class="relative">
-            <span class="material-symbols-outlined text-zinc-500">notifications</span>
-            <span id="notificationBadge" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-orange-500 rounded-full"></span>
-          </a>
 
           <button id="logoutButton" type="button">
             <span class="material-symbols-outlined text-zinc-500">logout</span>
@@ -193,7 +123,7 @@
         <div>
           <h2 class="text-[32px] leading-10 font-bold tracking-tight">Dashboard</h2>
           <p class="text-sm text-secondary">
-            Operative Übersicht für Aufgaben, Krisen, Workflows, Entscheidungen und Management-Prioritäten.
+            Freigaben, Fristen, Blocker und das Weekly auf einen Blick.
           </p>
         </div>
 
@@ -239,243 +169,54 @@
     </span>
   </button>
 
+  <script src="assets/js/intraht.js"></script>
   <script>
-    const STORAGE_KEY = "intraht_dashboard_layout_v1";
+    const STORAGE_KEY = "intraht_dashboard_layout_v2";
 
     const dashboardState = {
       editMode: false,
+      activity: [],
       data: {
         open_tasks: 0,
         review_tasks: 0,
         overdue_tasks: 0,
         carry_over_items: 0,
-        crisis_red: 0,
-        workflows_active: 0,
-        unread_notifications: 0
+        unread_notifications: 0,
+        can_approve: false
       }
     };
 
-    const widgetRegistry = [
-      {
-        id: "kpiOpenTasks",
-        title: "Offene Aufgaben",
-        size: "col-span-3",
-        icon: "assignment",
-        render: () => kpiWidget("Offene Aufgaben", dashboardState.data.open_tasks, "aktiv", "Eigene und beteiligte Aufgaben", "assignment", "text-modern-orange")
-      },
-      {
-        id: "kpiReviewTasks",
-        title: "Zur Prüfung",
-        size: "col-span-3",
-        icon: "rule",
-        render: () => kpiWidget("Zur Prüfung", dashboardState.data.review_tasks, "Review", "Freigabe durch zweite Person", "rule", "text-zinc-400")
-      },
-      {
-        id: "kpiOverdueTasks",
-        title: "Überfällig",
-        size: "col-span-3",
-        icon: "warning",
-        render: () => kpiWidget("Überfällig", dashboardState.data.overdue_tasks, "kritisch", "Fristen und offene Punkte", "warning", "text-red-500")
-      },
-      {
-        id: "kpiCarryOver",
-        title: "Carry-over",
-        size: "col-span-3",
-        icon: "sync_alt",
-        render: () => kpiWidget("Carry-over", dashboardState.data.carry_over_items, "offen", "Automatisch in zukünftigen Weeklies", "sync_alt", "text-zinc-400")
-      },
-      {
-        id: "kpiCrisis",
-        title: "Krisenfälle",
-        size: "col-span-3",
-        icon: "emergency_home",
-        render: () => kpiWidget("Krisenfälle", dashboardState.data.crisis_red, "rot", "Managementrelevante Eskalationen", "emergency_home", "text-red-600")
-      },
-      {
-        id: "kpiWorkflows",
-        title: "Aktive Workflows",
-        size: "col-span-3",
-        icon: "account_tree",
-        render: () => kpiWidget("Aktive Workflows", dashboardState.data.workflows_active, "Regeln", "Wenn-Dann-Abläufe im System", "account_tree", "text-modern-orange")
-      },
-      {
-        id: "criticalPoints",
-        title: "Kritische Punkte",
-        size: "col-span-8",
-        icon: "priority_high",
-        render: () => `
-          <section class="bg-transparent">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-[12px] font-semibold uppercase tracking-widest flex items-center gap-2">
-                <span class="material-symbols-outlined text-modern-orange">priority_high</span>
-                Kritische Punkte
-              </h3>
-              <a href="tasks.html" class="text-[11px] font-bold text-zinc-400 hover:text-black uppercase flex items-center gap-1">
-                Aufgaben öffnen
-                <span class="material-symbols-outlined text-xs">arrow_forward</span>
-              </a>
-            </div>
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const STATUS_LABELS = { open: "Offen", in_progress: "In Bearbeitung", blocked: "Blockiert", review: "Zur Prüfung", done: "Erledigt", deferred: "Zurückgestellt" };
+    const PRIO_LABELS = { low: "Niedrig", medium: "Mittel", high: "Hoch", critical: "Kritisch" };
+    const PRIO_DOT = { low: "bg-lime-400", medium: "bg-orange-400", high: "bg-red-500", critical: "bg-purple-600" };
 
-            <div class="grid grid-cols-2 gap-4">
-              ${criticalCard("Kundeneskalation", "Key Account meldet Leistungsstörung. Rückmeldung und Verantwortlicher erforderlich.", "Krisenfall öffnen", "crisis.html")}
-              ${criticalCard("AÜG-Frist prüfen", "Einsatzdauer oder Equal-Pay-relevanter Vorgang muss geprüft werden.", "Prüfung starten", "workflows.html")}
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "taskPreview",
-        title: "Meine nächsten Aufgaben",
-        size: "col-span-8",
-        icon: "assignment_turned_in",
-        render: () => `
-          <section>
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-[12px] font-semibold uppercase tracking-widest">Meine nächsten Aufgaben</h3>
-              <a href="tasks.html" class="text-[11px] font-bold text-zinc-400 hover:text-black uppercase flex items-center gap-1">
-                Alle Aufgaben
-                <span class="material-symbols-outlined text-xs">arrow_forward</span>
-              </a>
-            </div>
+    function fmtDue(date) {
+      if (!date) return "Ohne Frist";
+      const d = new Date(date + "T00:00:00");
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const diff = Math.round((d - today) / 86400000);
+      if (diff < 0) return `<span class="text-red-600 font-bold">Überfällig ${Math.abs(diff)} T</span>`;
+      if (diff === 0) return '<span class="text-modern-orange font-bold">Heute</span>';
+      if (diff === 1) return "Morgen";
+      return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
 
-            <div class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50">
-              ${taskRow("Krisenplaybook prüfen", "Vorlage für Kundenbeschwerde finalisieren.", "Heute", "Offen")}
-              ${taskRow("GF-Entscheidung vorbereiten", "Workflow-Regel für Großkundeneskalation abstimmen.", "Morgen", "In Bearbeitung")}
-              ${taskRow("Compliance-Fristen kontrollieren", "AÜG-/Equal-Pay-relevante Fristen für laufende Einsätze prüfen.", "Diese Woche", "Zur Prüfung")}
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "workflowPreview",
-        title: "Wenn-Dann-Regeln",
-        size: "col-span-4",
-        icon: "account_tree",
-        render: () => `
-          <section>
-            <h3 class="text-[12px] font-semibold uppercase tracking-widest mb-4">Wenn-Dann-Regeln</h3>
+    function emptyState(text) {
+      return `<div class="p-6 text-sm text-zinc-400 text-center">${text}</div>`;
+    }
 
-            <div class="bg-white border border-zinc-100 rounded-lg p-5 card-shadow space-y-4">
-              ${ruleRow("Wenn Kunde = Key Account", "Dann GF informieren + Krisenfall rot erstellen")}
-              ${ruleRow("Wenn Frist überschritten", "Dann Eskalation an Management")}
-              ${ruleRow("Wenn Mitarbeiter erscheint nicht", "Dann Dispo-Aufgabe + Kundenrückmeldung")}
-              <a href="workflows.html" class="block text-center bg-black text-white text-xs font-bold py-2.5 rounded uppercase tracking-widest">
-                Builder öffnen
-              </a>
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "nextWeekly",
-        title: "Nächstes Weekly",
-        size: "col-span-4",
-        icon: "calendar_today",
-        render: () => `
-          <section>
-            <h3 class="text-[12px] font-semibold uppercase tracking-widest mb-4">Nächstes Weekly</h3>
-
-            <div class="bg-zinc-950 text-white rounded-lg p-5 shadow-xl">
-              <div class="flex justify-between items-center mb-6">
-                <span class="text-[11px] font-bold text-zinc-400 uppercase">Noch nicht geplant</span>
-                <span class="material-symbols-outlined text-modern-orange">calendar_today</span>
-              </div>
-
-              <div class="space-y-4">
-                <div class="relative pl-4 border-l-2 border-modern-orange">
-                  <p class="text-[10px] text-zinc-500 font-bold uppercase">Weekly-Struktur</p>
-                  <p class="text-sm font-bold mt-1">Geschäftsführung Weekly</p>
-                  <p class="text-xs text-zinc-400 mt-1">Offene Punkte, Blocker, Entscheidungen, neue Aufgaben.</p>
-                </div>
-
-                <div class="relative pl-4 border-l-2 border-zinc-700">
-                  <p class="text-[10px] text-zinc-500 font-bold uppercase">Carry-over</p>
-                  <p class="text-sm font-bold mt-1">Automatische Übernahme</p>
-                  <p class="text-xs text-zinc-400 mt-1">Nicht erledigte Themen bleiben sichtbar.</p>
-                </div>
-              </div>
-
-              <a href="weeklies.html" class="block text-center w-full mt-6 bg-zinc-800 hover:bg-zinc-700 text-xs font-bold py-2.5 rounded uppercase tracking-widest">
-                Weekly öffnen
-              </a>
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "statusDistribution",
-        title: "Status-Verteilung",
-        size: "col-span-4",
-        icon: "bar_chart",
-        render: () => `
-          <section>
-            <h3 class="text-[12px] font-semibold uppercase tracking-widest mb-4">Status-Verteilung</h3>
-
-            <div class="bg-white border border-zinc-100 rounded-lg p-5 card-shadow">
-              <div class="space-y-4">
-                ${statusBar("OFFEN", 42, "bg-black")}
-                ${statusBar("IN BEARBEITUNG", 35, "bg-modern-orange")}
-                ${statusBar("ZUR PRÜFUNG", 23, "bg-zinc-300")}
-              </div>
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "activityHistory",
-        title: "Aktivitätshistorie",
-        size: "col-span-8",
-        icon: "history",
-        render: () => `
-          <section>
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="text-[12px] font-semibold uppercase tracking-widest">Aktivitätshistorie</h3>
-              <a href="activity.html" class="text-[11px] font-bold text-zinc-400 hover:text-black uppercase flex items-center gap-1">
-                Vollständig
-                <span class="material-symbols-outlined text-xs">arrow_forward</span>
-              </a>
-            </div>
-
-            <div class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50">
-              ${activityRow("Workflow geändert", "Regel für Großkundeneskalation wurde angepasst.", "jetzt")}
-              ${activityRow("Aufgabe erstellt", "Compliance-Prüfung für laufenden Einsatz angelegt.", "vor 12 Min.")}
-              ${activityRow("Krisenfall aktualisiert", "Status auf Maßnahme läuft gesetzt.", "vor 31 Min.")}
-            </div>
-          </section>
-        `
-      },
-      {
-        id: "userSnapshot",
-        title: "Aktiver Nutzer",
-        size: "col-span-4",
-        icon: "person",
-        render: () => `
-          <section class="bg-zinc-50 border border-zinc-100 rounded-lg p-4 flex items-center gap-3">
-            <div class="w-12 h-12 rounded bg-black text-white flex items-center justify-center text-sm font-bold" id="userSnapshotInitials">
-              HT
-            </div>
-            <div>
-              <p class="text-[11px] font-bold text-zinc-400 uppercase">Aktiver Nutzer</p>
-              <p class="text-sm font-bold" id="userName">Wird geladen...</p>
-              <div class="flex items-center gap-2 mt-1">
-                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                <span class="text-[10px] font-medium text-zinc-500">Session aktiv</span>
-              </div>
-            </div>
-          </section>
-        `
-      }
-    ];
-
-    const defaultLayout = widgetRegistry.map(widget => ({
-      id: widget.id,
-      visible: true,
-      size: widget.size
-    }));
-
-    function kpiWidget(label, value, badge, subline, icon, iconClass) {
+    function sectionHead(title, linkText, href) {
       return `
-        <div class="bg-white border border-zinc-100 rounded-lg p-5 card-shadow h-full">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-[12px] font-semibold uppercase tracking-widest">${title}</h3>
+          ${href ? `<a href="${href}" class="text-[11px] font-bold text-zinc-400 hover:text-black uppercase flex items-center gap-1">${linkText}<span class="material-symbols-outlined text-xs">arrow_forward</span></a>` : ""}
+        </div>`;
+    }
+
+    function kpiWidget(label, value, badge, subline, icon, iconClass, href) {
+      return `
+        <a href="${href || "tasks.html"}" class="block bg-white border border-zinc-100 rounded-lg p-5 card-shadow h-full hover:border-zinc-300 transition-colors">
           <div class="flex justify-between items-start mb-4">
             <span class="text-[12px] font-semibold text-secondary uppercase tracking-wider">${label}</span>
             <span class="material-symbols-outlined ${iconClass}">${icon}</span>
@@ -485,83 +226,178 @@
             <span class="text-xs font-bold text-zinc-500 bg-zinc-50 px-1.5 py-0.5 rounded">${badge}</span>
           </div>
           <p class="text-[10px] text-zinc-400 mt-1 uppercase">${subline}</p>
-        </div>
-      `;
+        </a>`;
     }
 
-    function criticalCard(title, text, action, href) {
+    function approvalRow(t) {
       return `
-        <div class="bg-white border-l-4 border-modern-orange p-4 card-shadow flex gap-4">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between" data-task-id="${t.id}">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-2 h-2 rounded-full mt-2 flex-shrink-0 ${PRIO_DOT[t.priority] || "bg-zinc-300"}"></span>
+            <div class="min-w-0">
+              <p class="text-sm font-bold">${esc(t.title)}</p>
+              <p class="text-xs text-zinc-500 mt-0.5">${esc(t.owner_name || "Nicht zugewiesen")} · ${PRIO_LABELS[t.priority] || ""} · ${fmtDue(t.due_date)}</p>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            <button data-decide="return" data-id="${t.id}" class="border border-zinc-200 text-zinc-700 px-3 py-1.5 rounded text-xs font-bold hover:bg-zinc-50">Zurückgeben</button>
+            <button data-decide="approve" data-id="${t.id}" class="bg-black text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-zinc-800">Freigeben</button>
+          </div>
+        </div>`;
+    }
+
+    function criticalCard(t) {
+      const reason = t.is_overdue ? "Überfällig" : (t.status === "blocked" ? "Blockiert" : "Kritisch");
+      return `
+        <div class="bg-white border-l-4 ${t.is_overdue ? "border-red-500" : "border-modern-orange"} p-4 card-shadow flex gap-4">
           <div class="bg-orange-50 p-2 h-fit rounded">
-            <span class="material-symbols-outlined text-modern-orange">schedule</span>
+            <span class="material-symbols-outlined text-modern-orange">${t.status === "blocked" ? "block" : "schedule"}</span>
           </div>
-          <div>
-            <h4 class="text-sm font-bold">${title}</h4>
-            <p class="text-sm text-secondary mt-1">${text}</p>
-            <div class="flex items-center gap-3 mt-3">
-              <a href="${href}" class="text-[11px] font-bold text-primary border-b border-primary uppercase">${action}</a>
-            </div>
+          <div class="min-w-0">
+            <h4 class="text-sm font-bold">${esc(t.title)}</h4>
+            <p class="text-xs text-secondary mt-1">${reason} · ${esc(t.owner_name || "Nicht zugewiesen")} · ${fmtDue(t.due_date)}</p>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
-    function taskRow(title, desc, due, status) {
+    function taskRow(t) {
       return `
-        <div class="p-4 flex items-center justify-between hover:bg-zinc-50/50">
-          <div class="flex items-start gap-3">
-            <input type="checkbox" class="mt-1 border-zinc-300 text-black focus:ring-0" />
-            <div>
-              <p class="text-sm font-bold">${title}</p>
-              <p class="text-sm text-zinc-500 mt-1">${desc}</p>
-            </div>
+        <a href="tasks.html" class="p-4 flex items-center justify-between gap-3 hover:bg-zinc-50/50">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-2 h-2 rounded-full mt-2 flex-shrink-0 ${PRIO_DOT[t.priority] || "bg-zinc-300"}"></span>
+            <p class="text-sm font-bold">${esc(t.title)}</p>
           </div>
-          <div class="text-right">
-            <span class="text-[11px] font-bold text-zinc-500 bg-zinc-50 px-2 py-1 rounded uppercase">${status}</span>
-            <p class="text-[10px] text-zinc-400 mt-1">${due}</p>
+          <div class="text-right flex-shrink-0">
+            <span class="text-[11px] font-bold text-zinc-500 bg-zinc-50 px-2 py-1 rounded uppercase">${STATUS_LABELS[t.status] || t.status}</span>
+            <p class="text-[10px] text-zinc-400 mt-1">${fmtDue(t.due_date)}</p>
           </div>
-        </div>
-      `;
+        </a>`;
     }
 
-    function ruleRow(condition, action) {
-      return `
-        <div class="border border-zinc-100 rounded p-3">
-          <p class="text-xs font-bold text-zinc-900">${condition}</p>
-          <p class="text-xs text-zinc-500 mt-1">${action}</p>
-        </div>
-      `;
-    }
-
-    function statusBar(label, percent, colorClass) {
+    function statusBar(label, count, total, colorClass) {
+      const percent = total ? Math.round(count / total * 100) : 0;
       return `
         <div>
           <div class="flex justify-between text-[11px] font-bold text-zinc-500 mb-1">
-            <span>${label}</span>
-            <span>${percent}%</span>
+            <span>${label}</span><span>${count} · ${percent}%</span>
           </div>
-          <div class="w-full bg-zinc-50 h-1.5 rounded-full">
-            <div class="${colorClass} h-full rounded-full" style="width:${percent}%"></div>
-          </div>
-        </div>
-      `;
+          <div class="w-full bg-zinc-50 h-1.5 rounded-full"><div class="${colorClass} h-full rounded-full" style="width:${percent}%"></div></div>
+        </div>`;
     }
 
-    function activityRow(title, text, time) {
+    function activityRow(e) {
+      const labels = { created: "Aufgabe erstellt", updated: "Aufgabe aktualisiert", deleted: "Aufgabe gelöscht", status_changed: "Status geändert" };
+      const at = e.created_at ? new Date(e.created_at.replace(" ", "T")) : null;
       return `
-        <div class="p-4 flex gap-4 hover:bg-zinc-50/50">
-          <div class="w-10 h-10 rounded bg-primary flex items-center justify-center">
+        <div class="p-4 flex gap-4">
+          <div class="w-10 h-10 rounded bg-primary flex items-center justify-center flex-shrink-0">
             <span class="material-symbols-outlined text-white">history</span>
           </div>
-          <div class="flex-1">
-            <div class="flex justify-between">
-              <span class="text-sm font-bold">${title} <span class="font-normal text-secondary">${text}</span></span>
-              <span class="text-[11px] text-zinc-400 font-medium">${time}</span>
-            </div>
+          <div class="flex-1 min-w-0 flex justify-between gap-3">
+            <span class="text-sm font-bold">${labels[e.action] || esc(e.action)} <span class="font-normal text-secondary">${esc(e.title)}</span></span>
+            <span class="text-[11px] text-zinc-400 font-medium flex-shrink-0">${at ? at.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}</span>
           </div>
-        </div>
-      `;
+        </div>`;
     }
+
+    const D = () => dashboardState.data;
+
+    const widgetRegistry = [
+      { id: "kpiOpenTasks", title: "Offene Aufgaben", size: "col-span-3", icon: "assignment",
+        render: () => kpiWidget("Offene Aufgaben", D().open_tasks, "aktiv", "Offen, in Arbeit, blockiert", "assignment", "text-modern-orange") },
+      { id: "kpiReviewTasks", title: "Zur Prüfung", size: "col-span-3", icon: "rule",
+        render: () => kpiWidget("Zur Prüfung", D().review_tasks, "Review", "Warten auf Freigabe", "rule", "text-zinc-400") },
+      { id: "kpiOverdueTasks", title: "Überfällig", size: "col-span-3", icon: "warning",
+        render: () => kpiWidget("Überfällig", D().overdue_tasks, "kritisch", "Frist überschritten", "warning", "text-red-500") },
+      { id: "kpiCarryOver", title: "Carry-over", size: "col-span-3", icon: "sync_alt",
+        render: () => kpiWidget("Carry-over", D().carry_over_items, "offen", "Aus früheren Weeklies übernommen", "sync_alt", "text-zinc-400", "weeklies.html") },
+      { id: "approvals", title: "Freigaben", size: "col-span-12", icon: "verified", when: () => D().can_approve,
+        render: () => {
+          const list = D().pending_approvals || [];
+          return `<section>
+            ${sectionHead("Freigaben – Entscheidung erforderlich (" + list.length + ")", "Alle Aufgaben", "tasks.html")}
+            <div class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50">
+              ${list.length ? list.map(approvalRow).join("") : emptyState("Keine offenen Freigaben. Alles entschieden.")}
+            </div></section>`;
+        } },
+      { id: "criticalPoints", title: "Kritische Punkte", size: "col-span-8", icon: "priority_high",
+        render: () => {
+          const list = D().critical || [];
+          return `<section>
+            ${sectionHead('<span class="material-symbols-outlined text-modern-orange align-middle mr-1">priority_high</span>Kritische Punkte', "Aufgaben öffnen", "tasks.html")}
+            ${list.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${list.map(criticalCard).join("")}</div>`
+              : `<div class="bg-white border border-zinc-100 rounded-lg card-shadow">${emptyState("Nichts Kritisches: keine überfälligen, blockierten oder kritischen Aufgaben.")}</div>`}
+          </section>`;
+        } },
+      { id: "taskPreview", title: "Meine nächsten Aufgaben", size: "col-span-8", icon: "assignment_turned_in",
+        render: () => {
+          const list = D().my_tasks || [];
+          return `<section>
+            ${sectionHead("Meine nächsten Aufgaben", "Alle Aufgaben", "tasks.html")}
+            <div class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50">
+              ${list.length ? list.map(taskRow).join("") : emptyState("Keine eigenen offenen Aufgaben.")}
+            </div></section>`;
+        } },
+      { id: "nextWeekly", title: "Weekly dieser Woche", size: "col-span-4", icon: "calendar_today",
+        render: () => {
+          const w = D().weekly || {};
+          const stateLabel = !w.exists ? "Noch nicht gestartet" : (w.status === "completed" || w.status === "locked" ? "Abgeschlossen" : "In Vorbereitung");
+          const fmt = (n) => `<p class="text-2xl font-bold">${n ?? 0}</p>`;
+          return `<section>
+            <h3 class="text-[12px] font-semibold uppercase tracking-widest mb-4">Weekly dieser Woche</h3>
+            <div class="bg-zinc-950 text-white rounded-lg p-5 shadow-xl">
+              <div class="flex justify-between items-center mb-6">
+                <span class="text-[11px] font-bold text-zinc-400 uppercase">${stateLabel}</span>
+                <span class="material-symbols-outlined text-modern-orange">calendar_today</span>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div>${fmt(w.agenda)}<p class="text-[10px] text-zinc-500 uppercase font-bold">Agenda</p></div>
+                <div>${fmt(w.decisions)}<p class="text-[10px] text-zinc-500 uppercase font-bold">Beschlüsse</p></div>
+                <div>${fmt(w.participants)}<p class="text-[10px] text-zinc-500 uppercase font-bold">Teilnehmer</p></div>
+              </div>
+              <a href="weeklies.html" class="block text-center w-full mt-6 bg-zinc-800 hover:bg-zinc-700 text-xs font-bold py-2.5 rounded uppercase tracking-widest">Weekly öffnen</a>
+            </div>
+          </section>`;
+        } },
+      { id: "statusDistribution", title: "Status-Verteilung", size: "col-span-4", icon: "bar_chart",
+        render: () => {
+          const c = D().status_counts || {};
+          const keys = ["open", "in_progress", "blocked", "review", "done"];
+          const total = keys.reduce((n, k) => n + (c[k] || 0), 0);
+          const colors = { open: "bg-black", in_progress: "bg-modern-orange", blocked: "bg-red-500", review: "bg-zinc-400", done: "bg-green-500" };
+          return `<section>
+            <h3 class="text-[12px] font-semibold uppercase tracking-widest mb-4">Status-Verteilung</h3>
+            <div class="bg-white border border-zinc-100 rounded-lg p-5 card-shadow">
+              ${total ? `<div class="space-y-4">${keys.map(k => statusBar(STATUS_LABELS[k].toUpperCase(), c[k] || 0, total, colors[k])).join("")}</div>` : '<p class="text-sm text-zinc-400 text-center">Noch keine Aufgaben.</p>'}
+            </div></section>`;
+        } },
+      { id: "activityHistory", title: "Aktivitätshistorie", size: "col-span-8", icon: "history",
+        render: () => {
+          const list = dashboardState.activity || [];
+          return `<section>
+            ${sectionHead("Aktivitätshistorie", "", "")}
+            <div class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50">
+              ${list.length ? list.slice(0, 8).map(activityRow).join("") : emptyState("Noch keine Aktivität.")}
+            </div></section>`;
+        } },
+      { id: "userSnapshot", title: "Aktiver Nutzer", size: "col-span-4", icon: "person",
+        render: () => `
+          <section class="bg-zinc-50 border border-zinc-100 rounded-lg p-4 flex items-center gap-3">
+            <div class="w-12 h-12 rounded bg-black text-white flex items-center justify-center text-sm font-bold" id="userSnapshotInitials">HT</div>
+            <div>
+              <p class="text-[11px] font-bold text-zinc-400 uppercase">${esc(activeUser?.role_label || "Aktiver Nutzer")}</p>
+              <p class="text-sm font-bold" id="userName">Wird geladen...</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-[10px] font-medium text-zinc-500">Session aktiv</span>
+              </div>
+            </div>
+          </section>` }
+    ];
+
+    const isAvailable = (widget) => !widget.when || widget.when();
+
+    const defaultLayout = widgetRegistry.map(widget => ({ id: widget.id, visible: true, size: widget.size }));
 
     function getLayout() {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -598,7 +434,7 @@
         if (!item.visible) continue;
 
         const widget = widgetRegistry.find(entry => entry.id === item.id);
-        if (!widget) continue;
+        if (!widget || !isAvailable(widget)) continue;
 
         const wrapper = document.createElement("div");
         wrapper.className = `${item.size || widget.size} widget-card`;
@@ -672,7 +508,7 @@
     function renderAvailableWidgets() {
       const list = document.getElementById("availableWidgetsList");
       const layout = getLayout();
-      const hidden = layout.filter(item => !item.visible);
+      const hidden = layout.filter(item => !item.visible && isAvailable(widgetRegistry.find(w => w.id === item.id)));
 
       if (!hidden.length) {
         list.innerHTML = `<p class="text-sm text-zinc-500">Alle Widgets sind aktiv.</p>`;
@@ -739,28 +575,8 @@
       renderDashboard();
     }
 
-    async function requireAuth() {
-      try {
-        const response = await fetch("api/me.php", {
-          method: "GET",
-          headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) {
-          return { name: "HT Management", email: "management@intraht.local" };
-        }
-
-        const result = await response.json();
-
-        if (!result.success || !result.user) {
-          return { name: "HT Management", email: "management@intraht.local" };
-        }
-
-        return result.user;
-      } catch {
-        return { name: "HT Management", email: "management@intraht.local" };
-      }
-    }
+    // Anmeldung erforderlich: ohne gültige Session Weiterleitung zum Login (kein Fake-Nutzer).
+    const requireAuth = () => Intraht.requireAuth();
 
     function initialsFromUser(user) {
       const name = user.name || user.email || "HT";
@@ -786,59 +602,54 @@
 
     async function loadDashboard() {
       try {
-        const response = await fetch("api/dashboard.php", {
-          method: "GET",
-          headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) return;
-
-        const result = await response.json();
-
-        if (!result.success || !result.data) return;
-
-        dashboardState.data = {
-          ...dashboardState.data,
-          ...result.data
-        };
-
-        if (dashboardState.data.unread_notifications > 0) {
-          document.getElementById("notificationBadge").classList.remove("hidden");
-        }
-
+        const [dash, act] = await Promise.all([
+          Intraht.Api.get("api/dashboard.php"),
+          Intraht.Api.get("api/tasks.php?activity=1").catch(() => ({ activity: [] }))
+        ]);
+        dashboardState.data = { ...dashboardState.data, ...dash.data };
+        dashboardState.activity = act.activity || [];
         renderDashboard();
-      } catch {
-        console.warn("Dashboard konnte nicht geladen werden.");
+      } catch (e) {
+        console.warn("Dashboard konnte nicht geladen werden:", e.message);
+        const grid = document.getElementById("widgetGrid");
+        if (!grid.children.length) {
+          grid.innerHTML = `<div class="col-span-12 text-center text-sm text-zinc-500 py-12">Daten konnten nicht geladen werden. ${esc(e.message)}</div>`;
+        }
       }
     }
 
-    document.getElementById("logoutButton").addEventListener("click", async () => {
-      try {
-        await fetch("api/logout.php", { method: "POST" });
-      } finally {
-        window.location.href = "index.html";
+    // Freigeben / Zurückgeben direkt aus dem Dashboard.
+    document.getElementById("widgetGrid").addEventListener("click", async (event) => {
+      const btn = event.target.closest("[data-decide]");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      let payload;
+      if (btn.dataset.decide === "approve") {
+        payload = { status: "done" };
+      } else {
+        const reason = prompt("Begründung für die Rückgabe (wird als Kommentar gespeichert):");
+        if (reason === null) return;
+        payload = { status: "in_progress", comment: reason.trim() };
       }
+      btn.disabled = true;
+      try {
+        await Intraht.Api.put("api/tasks.php?id=" + encodeURIComponent(id), payload);
+      } catch (e) {
+        alert(e.message);
+      }
+      await loadDashboard();
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      await Intraht.logout();
     });
 
     document.getElementById("quickTaskButton").addEventListener("click", () => {
       window.location.href = "tasks.html?action=new";
     });
 
-    document.getElementById("quickCrisisButton").addEventListener("click", () => {
-      window.location.href = "crisis.html?action=new";
-    });
-
     document.getElementById("floatingCreateButton").addEventListener("click", () => {
       window.location.href = "tasks.html?action=new";
-    });
-
-    document.getElementById("globalSearch").addEventListener("keydown", event => {
-      if (event.key === "Enter") {
-        const query = event.target.value.trim();
-        if (query) {
-          window.location.href = "search.html?q=" + encodeURIComponent(query);
-        }
-      }
     });
 
     document.getElementById("customizeButton").addEventListener("click", () => {

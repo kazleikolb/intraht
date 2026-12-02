@@ -5,30 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IntraHT | Aufgaben</title>
 
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            primary: "#000000",
-            background: "#fdf8f8",
-            secondary: "#5d5f5f",
-            outline: "#747878",
-            "outline-variant": "#c4c7c7",
-            "surface-container-low": "#f7f3f2",
-            "brand-orange": "#ff5c00",
-            error: "#ba1a1a"
-          },
-          fontFamily: { sans: ["Inter", "sans-serif"] }
-        }
-      }
-    };
-  </script>
 
   <style>
     body { background-color: #f7f3f2; font-family: Inter, sans-serif; }
@@ -67,6 +44,17 @@
     .scope-btn { transition: all 0.15s; }
     .scope-btn.active { background:#000; color:#fff; }
   </style>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/tasks.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css" />
 </head>
 
 <body class="text-zinc-950">
@@ -95,31 +83,7 @@
     <a class="flex items-center gap-3 px-3 py-2 bg-zinc-50 text-zinc-950 border-r-2 border-brand-orange rounded-l" href="tasks.html">
       <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span> Aufgaben
     </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="crisis.html">
-      <span class="material-symbols-outlined text-[18px]">emergency_home</span> Krisenmanagement
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="workflows.html">
-      <span class="material-symbols-outlined text-[18px]">account_tree</span> Wenn-Dann-Builder
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="calendar.html">
-      <span class="material-symbols-outlined text-[18px]">calendar_month</span> Kalender
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="search.html">
-      <span class="material-symbols-outlined text-[18px]">manage_search</span> Suche
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="notifications.html">
-      <span class="material-symbols-outlined text-[18px]">notifications</span> Mitteilungen
-    </a>
   </nav>
-
-  <div class="px-3 pt-4 border-t border-zinc-100 space-y-1 text-[13px] font-medium">
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="archive.html">
-      <span class="material-symbols-outlined text-[18px]">inventory_2</span> Archiv
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="settings.html">
-      <span class="material-symbols-outlined text-[18px]">settings</span> Einstellungen
-    </a>
-  </div>
 </aside>
 
 <!-- ───── HEADER ───── -->
@@ -132,9 +96,6 @@
     </div>
   </div>
   <div class="flex items-center gap-3">
-    <a href="notifications.html" class="flex items-center justify-center w-8 h-8 rounded hover:bg-zinc-50">
-      <span class="material-symbols-outlined text-zinc-500 text-[20px]">notifications</span>
-    </a>
     <button id="logoutButton" class="flex items-center justify-center w-8 h-8 rounded hover:bg-zinc-50">
       <span class="material-symbols-outlined text-zinc-500 text-[20px]">logout</span>
     </button>
@@ -377,106 +338,8 @@
      TASK STORE  –  gemeinsame Datenschicht
      Wird auch von weeklies.html genutzt
 ──────────────────────────────────────────────── -->
+<script src="assets/js/intraht.js"></script>
 <script>
-/* =========================================================
-   TASK STORE
-   Alle Operationen laufen über dieses Objekt.
-   Daten liegen in localStorage unter "intraht_tasks_v1".
-   Wird von tasks.html UND weeklies.html gleichermaßen genutzt.
-========================================================= */
-const TaskStore = (() => {
-  const KEY = "intraht_tasks_v1";
-  const ACTIVITY_KEY = "intraht_task_activity_v1";
-
-  function getAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  }
-
-  function saveAll(tasks) {
-    localStorage.setItem(KEY, JSON.stringify(tasks));
-  }
-
-  function getActivity() {
-    try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; }
-    catch { return []; }
-  }
-
-  function logActivity(action, taskTitle) {
-    const log = getActivity();
-    log.unshift({ action, taskTitle, at: new Date().toISOString() });
-    if (log.length > 40) log.length = 40;
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(log));
-  }
-
-  function create(data) {
-    const tasks = getAll();
-    const task = {
-      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      title: data.title,
-      status: data.status || "open",
-      priority: data.priority || "medium",
-      assignee: data.assignee || "",
-      due_date: data.due_date || "",
-      source: data.source || "manual",
-      weekly_id: data.weekly_id || null,
-      created_at: new Date().toISOString()
-    };
-    tasks.unshift(task);
-    saveAll(tasks);
-    logActivity("Erstellt", task.title);
-    return task;
-  }
-
-  function update(id, changes) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return null;
-    Object.assign(tasks[idx], changes);
-    saveAll(tasks);
-    logActivity("Aktualisiert", tasks[idx].title);
-    return tasks[idx];
-  }
-
-  function remove(id) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return;
-    const [removed] = tasks.splice(idx, 1);
-    saveAll(tasks);
-    logActivity("Gelöscht", removed.title);
-  }
-
-  function filter({ scope, status, priority, assignee, search }) {
-    let tasks = getAll();
-    if (scope === "mine" && assignee) tasks = tasks.filter(t => t.assignee === assignee || t.assignee === "");
-    if (status) tasks = tasks.filter(t => t.status === status);
-    if (priority) tasks = tasks.filter(t => t.priority === priority);
-    if (search) {
-      const q = search.toLowerCase();
-      tasks = tasks.filter(t => t.title.toLowerCase().includes(q));
-    }
-    return tasks;
-  }
-
-  return { getAll, create, update, remove, filter, getActivity };
-})();
-
-/* seed demo data if empty */
-(function seedDemo() {
-  if (TaskStore.getAll().length > 0) return;
-  const demos = [
-    { title: "Krisenplaybook prüfen", priority: "high", assignee: "HT", status: "open", due_date: new Date().toISOString().slice(0,10) },
-    { title: "GF-Entscheidung vorbereiten", priority: "medium", assignee: "SA", status: "in_progress", due_date: "" },
-    { title: "Compliance-Fristen kontrollieren", priority: "critical", assignee: "HT", status: "review", due_date: "" },
-    { title: "AÜG-Frist prüfen", priority: "high", assignee: "MK", status: "open", due_date: "" },
-    { title: "Onboarding-Checkliste aktualisieren", priority: "low", assignee: "JB", status: "done", due_date: "" },
-    { title: "Q2-Report Zusammenfassung", priority: "medium", assignee: "HT", status: "done", due_date: "" }
-  ];
-  demos.forEach(d => TaskStore.create(d));
-})();
-
-
 /* =========================================================
    PAGE STATE
 ========================================================= */
@@ -630,7 +493,7 @@ function renderTasks() {
   if (active.length === 0) {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td colspan="7" class="px-6 py-8 text-center text-sm text-zinc-400">
-      ${currentScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle" oder lege eine neue Aufgabe an." : "Keine Aufgaben gefunden."}
+      ${currentScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle“ oder lege eine neue Aufgabe an." : "Keine Aufgaben gefunden."}
     </td>`;
     tbody.appendChild(tr);
   } else {
@@ -667,30 +530,30 @@ function renderTasks() {
 function attachRowHandlers() {
   // Checkbox → toggle done
   document.querySelectorAll(".task-check").forEach(cb => {
-    cb.addEventListener("change", e => {
+    cb.addEventListener("change", async e => {
       const id = e.target.dataset.id;
       const task = TaskStore.getAll().find(t => t.id === id);
       if (!task) return;
-      TaskStore.update(id, { status: e.target.checked ? "done" : "open" });
+      await TaskStore.update(id, { status: e.target.checked ? "done" : "open" });
       renderTasks();
     });
   });
 
   // Status select
   document.querySelectorAll(".status-select").forEach(sel => {
-    sel.addEventListener("change", e => {
-      TaskStore.update(e.target.dataset.id, { status: e.target.value });
+    sel.addEventListener("change", async e => {
+      await TaskStore.update(e.target.dataset.id, { status: e.target.value });
       renderTasks();
     });
   });
 
   // Delete
   document.querySelectorAll(".delete-task").forEach(btn => {
-    btn.addEventListener("click", e => {
+    btn.addEventListener("click", async e => {
       const id = e.currentTarget.dataset.id;
       const task = TaskStore.getAll().find(t => t.id === id);
       if (task && confirm(`„${task.title}" wirklich löschen?`)) {
-        TaskStore.remove(id);
+        await TaskStore.remove(id);
         renderTasks();
       }
     });
@@ -779,18 +642,20 @@ document.getElementById("kanbanViewButton").addEventListener("click", () => {
 /* =========================================================
    CREATE TASK FORM
 ========================================================= */
-document.getElementById("quickTaskForm").addEventListener("submit", e => {
+document.getElementById("quickTaskForm").addEventListener("submit", async e => {
   e.preventDefault();
   const title = document.getElementById("taskTitle").value.trim();
   if (!title) return;
-  TaskStore.create({
+  const source = document.getElementById("taskSource").value;
+  const ok = await TaskStore.create({
     title,
     priority: document.getElementById("taskPriority").value,
     assignee: document.getElementById("taskAssignee").value,
     due_date: document.getElementById("taskDueDate").value || "",
-    source: document.getElementById("taskSource").value
+    source,
+    weekly_week: source === "weekly" ? Intraht.currentWeekKey() : undefined
   });
-  document.getElementById("quickTaskForm").reset();
+  if (ok) document.getElementById("quickTaskForm").reset();
   renderTasks();
 });
 
@@ -803,35 +668,21 @@ document.getElementById("floatingCreateTask").addEventListener("click", () => {
   document.getElementById("taskTitle").scrollIntoView({ behavior: "smooth" });
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  try { await fetch("api/logout.php", { method: "POST" }); } finally { window.location.href = "index.html"; }
-});
+document.getElementById("logoutButton").addEventListener("click", () => Intraht.logout());
 
 /* =========================================================
-   AUTH + INIT
+   INIT (Anmeldung erforderlich)
 ========================================================= */
-async function requireAuth() {
-  try {
-    const res = await fetch("api/me.php", { headers: { "Accept": "application/json" } });
-    if (!res.ok) return { name: "HT Management", email: "ht@intraht.local" };
-    const r = await res.json();
-    return r.success && r.user ? r.user : { name: "HT Management", email: "ht@intraht.local" };
-  } catch {
-    return { name: "HT Management", email: "ht@intraht.local" };
-  }
-}
-
-function initialsFromUser(user) {
-  const parts = (user.name || user.email || "HT").split(/[ .@_-]+/).filter(Boolean);
-  return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
-}
-
 (async function init() {
-  const user = await requireAuth();
-  activeUser = initialsFromUser(user);
+  const user = await Intraht.requireAuth();
+  activeUser = Intraht.initialsOf(user.name);
   document.getElementById("userInitials").textContent = activeUser;
 
-  // Check URL params (e.g. from dashboard "Neue Aufgabe" button)
+  await Directory.load();
+  Directory.fillSelect(document.getElementById("taskAssignee"), "Nicht zugewiesen", "");
+  try { await TaskStore.load(); }
+  catch (e) { alert("Aufgaben konnten nicht geladen werden: " + e.message); }
+
   const params = new URLSearchParams(location.search);
   if (params.get("action") === "new") {
     document.getElementById("taskTitle").focus();
