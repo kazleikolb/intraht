@@ -2,3 +2,12 @@ Options -Indexes
 <FilesMatch "\.(sql|md)$">
   Require all denied
 </FilesMatch>
+
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+</IfModule>
+<Files "sw.js">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+  </IfModule>
+</Files>

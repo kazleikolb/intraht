@@ -5,29 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IntraHT | Weekly</title>
 
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            primary: "#000000",
-            background: "#fdf8f8",
-            secondary: "#5d5f5f",
-            outline: "#747878",
-            "outline-variant": "#c4c7c7",
-            "brand-orange": "#ff5c00",
-            error: "#ba1a1a"
-          },
-          fontFamily: { sans: ["Inter", "sans-serif"] }
-        }
-      }
-    };
-  </script>
 
   <style>
     body { background-color: #fdf8f8; font-family: Inter, sans-serif; }
@@ -49,6 +27,17 @@
     /* Carry-over badge */
     .carry-badge { background:#ff5c00; color:#fff; font-size:10px; font-weight:700; padding: 1px 6px; border-radius:99px; }
   </style>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/weeklies.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css" />
 </head>
 
 <body class="text-zinc-950">
@@ -77,28 +66,7 @@
     <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="tasks.html">
       <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span> Aufgaben
     </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="crisis.html">
-      <span class="material-symbols-outlined text-[18px]">emergency_home</span> Krisenmanagement
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="workflows.html">
-      <span class="material-symbols-outlined text-[18px]">account_tree</span> Wenn-Dann-Builder
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="calendar.html">
-      <span class="material-symbols-outlined text-[18px]">calendar_month</span> Kalender
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="notifications.html">
-      <span class="material-symbols-outlined text-[18px]">notifications</span> Mitteilungen
-    </a>
   </nav>
-
-  <div class="px-3 pt-4 border-t border-zinc-100 space-y-1 text-[13px] font-medium">
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="archive.html">
-      <span class="material-symbols-outlined text-[18px]">inventory_2</span> Archiv
-    </a>
-    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="settings.html">
-      <span class="material-symbols-outlined text-[18px]">settings</span> Einstellungen
-    </a>
-  </div>
 </aside>
 
 <!-- ───── HEADER ───── -->

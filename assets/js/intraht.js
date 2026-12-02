@@ -220,6 +220,40 @@
     complete(week) { return this.add(week, "complete", {}); }
   };
 
+
+  /* ---------- Mobile Navigation + PWA ---------- */
+  const NAV = [
+    { href: "dashboard.html", icon: "dashboard_customize", label: "Dashboard" },
+    { href: "weeklies.html", icon: "event_upcoming", label: "Weeklies" },
+    { href: "tasks.html", icon: "assignment_turned_in", label: "Aufgaben" }
+  ];
+
+  function mountBottomNav() {
+    if (!document.querySelector("aside.fixed") || document.querySelector(".ih-bottom-nav")) return;
+    const page = location.pathname.split("/").pop() || "index.html";
+    const nav = document.createElement("nav");
+    nav.className = "ih-bottom-nav";
+    nav.setAttribute("aria-label", "Hauptnavigation");
+    nav.innerHTML = NAV.map(n =>
+      `<a href="${n.href}" class="${n.href === page ? "active" : ""}"${n.href === page ? ' aria-current="page"' : ""}>` +
+      `<span class="material-symbols-outlined">${n.icon}</span>${n.label}</a>`).join("");
+    document.body.appendChild(nav);
+  }
+
+  function registerServiceWorker() {
+    const secure = location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if ("serviceWorker" in navigator && secure) {
+      navigator.serviceWorker.register("sw.js").catch(() => { /* optional */ });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountBottomNav);
+  } else {
+    mountBottomNav();
+  }
+  window.addEventListener("load", registerServiceWorker);
+
   /* ---------- Export ---------- */
   global.Intraht = { Api, Session, Directory, TaskStore, WeeklyStore, requireAuth, logout, initialsOf, localDateKey, mondayOf, currentWeekKey, parseTs };
   global.TaskStore = TaskStore;

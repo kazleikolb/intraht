@@ -269,6 +269,11 @@ if (in_array($method, ['PUT', 'PATCH'], true)) {
     }
     sync_checklist($pdo, $id, $in['checklist'] ?? null);
     sync_participants($pdo, $id, $in['participants'] ?? null);
+    $note = trim((string)($in['comment'] ?? ''));
+    if ($note !== '' && mb_strlen($note) <= 5000) {
+        $pdo->prepare("INSERT INTO comments (entity_type, entity_id, body, created_by) VALUES ('task', ?, ?, ?)")
+            ->execute([$id, $note, $u['id']]);
+    }
     if ($newStatus !== null && $newStatus !== $task['status']) {
         log_activity((int)$u['id'], 'task', $id, 'status_changed', $task['status'], $newStatus);
     } else {
