@@ -10,6 +10,10 @@ header('Cache-Control: no-store');
 
 set_exception_handler(function (Throwable $e): void {
     error_log('IntraHT: ' . $e);
+    // 42S02 = Tabelle fehlt, 42S22 = Spalte fehlt: sehr wahrscheinlich fehlt eine Migration.
+    if ($e instanceof PDOException && in_array((string)$e->getCode(), ['42S02', '42S22'], true)) {
+        json_response(['success' => false, 'message' => 'Datenbank nicht aktuell: Es fehlen Migrationen (Ordner database/migrations). Details im Server-Fehlerlog.'], 500);
+    }
     json_response(['success' => false, 'message' => 'Interner Fehler'], 500);
 });
 
@@ -81,12 +85,15 @@ function current_user(): ?array
     $user = null;
     if (!empty($_SESSION['user_id'])) {
         $stmt = db()->prepare(
-            'SELECT u.id, u.email, u.first_name, u.last_name, u.language, u.password_changed_at, r.name AS role, r.label AS role_label
+            'SELECT u.*, r.name AS role, r.label AS role_label
              FROM users u JOIN roles r ON r.id = u.role_id
              WHERE u.id = :id AND u.is_active = 1 AND u.deleted_at IS NULL'
         );
         $stmt->execute(['id' => $_SESSION['user_id']]);
         $user = $stmt->fetch() ?: null;
+        if ($user !== null) {
+            unset($user['password_hash']); // nie weitergeben
+        }
         if ($user !== null && (string)($_SESSION['pwd_at'] ?? '') !== (string)($user['password_changed_at'] ?? '')) {
             $user = null; // Passwort wurde seit dem Login geändert
         }

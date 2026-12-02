@@ -52,15 +52,17 @@ if ($method === 'POST') {
     if ($err = password_policy_error($pw)) {
         json_response(['success' => false, 'message' => $err], 422);
     }
-    if (stripos($pw, explode('@', $t['email'])[0]) !== false) {
+    $local = explode('@', $t['email'])[0];
+    if (mb_strlen($local) >= 4 && stripos($pw, $local) !== false) {
         json_response(['success' => false, 'message' => 'Das Passwort darf nicht Ihren Benutzernamen enthalten.'], 422);
     }
 
     $pdo->beginTransaction();
+    $hasPwdCol = (bool)$pdo->query("SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'password_changed_at'")->fetchColumn();
     $pdo->prepare(
-        'UPDATE users SET password_hash = ?, password_changed_at = NOW(),
-                is_active = 1, activated_at = COALESCE(activated_at, NOW())
-         WHERE id = ?'
+        'UPDATE users SET password_hash = ?, ' . ($hasPwdCol ? 'password_changed_at = NOW(), ' : '') .
+        'is_active = 1, activated_at = COALESCE(activated_at, NOW()) WHERE id = ?'
     )->execute([password_hash($pw, PASSWORD_DEFAULT), $t['user_id']]);
     $pdo->prepare('UPDATE auth_tokens SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL')->execute([$t['user_id']]);
     $pdo->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([strtolower($t['email'])]);
