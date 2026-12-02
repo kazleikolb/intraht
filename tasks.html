@@ -44,17 +44,17 @@
     .scope-btn { transition: all 0.15s; }
     .scope-btn.active { background:#000; color:#fff; }
   </style>
-  <link rel="stylesheet" href="assets/css/fonts.css" />
-  <link rel="stylesheet" href="assets/css/tasks.css" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=ce5dfaf5" />
+  <link rel="stylesheet" href="assets/css/tasks.css?v=50e6a59d" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="IntraHT" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="assets/css/app.css" />
+  <link rel="stylesheet" href="assets/css/app.css?v=095bd599" />
 </head>
 
 <body class="text-zinc-950">
@@ -338,7 +338,7 @@
      TASK STORE  –  gemeinsame Datenschicht
      Wird auch von weeklies.html genutzt
 ──────────────────────────────────────────────── -->
-<script src="assets/js/intraht.js"></script>
+<script src="assets/js/intraht.js?v=bc4b925f"></script>
 <script>
 /* =========================================================
    PAGE STATE
@@ -655,18 +655,44 @@ document.getElementById("quickTaskForm").addEventListener("submit", async e => {
     source,
     weekly_week: source === "weekly" ? Intraht.currentWeekKey() : undefined
   });
-  if (ok) document.getElementById("quickTaskForm").reset();
+  if (ok) { document.getElementById("quickTaskForm").reset(); closeNewTask(); }
   renderTasks();
 });
 
 /* =========================================================
    QUICK SHORTCUTS
 ========================================================= */
-document.getElementById("createTaskTop").addEventListener("click", () => document.getElementById("taskTitle").focus());
-document.getElementById("floatingCreateTask").addEventListener("click", () => {
-  document.getElementById("taskTitle").focus();
-  document.getElementById("taskTitle").scrollIntoView({ behavior: "smooth" });
-});
+const mobileMQ = window.matchMedia("(max-width: 1023px)");
+const sheetForm = document.getElementById("quickTaskForm");
+const sheetCard = sheetForm.closest("aside > *");
+
+// Auf dem Handy öffnet sich das Formular als Bottom-Sheet.
+const scrim = document.createElement("div");
+scrim.className = "ih-scrim";
+document.body.appendChild(scrim);
+const closeBtn = document.createElement("button");
+closeBtn.type = "button";
+closeBtn.className = "ih-sheet-close lg:hidden";
+closeBtn.setAttribute("aria-label", "Schließen");
+closeBtn.innerHTML = '<span class="material-symbols-outlined">close</span>';
+sheetCard.prepend(closeBtn);
+
+function openNewTask() {
+  if (mobileMQ.matches) {
+    document.body.classList.add("sheet-open");
+    setTimeout(() => document.getElementById("taskTitle").focus(), 280);
+  } else {
+    document.getElementById("taskTitle").focus();
+    document.getElementById("taskTitle").scrollIntoView({ behavior: "smooth" });
+  }
+}
+function closeNewTask() { document.body.classList.remove("sheet-open"); }
+
+scrim.addEventListener("click", closeNewTask);
+closeBtn.addEventListener("click", closeNewTask);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeNewTask(); });
+document.getElementById("createTaskTop").addEventListener("click", openNewTask);
+document.getElementById("floatingCreateTask").addEventListener("click", openNewTask);
 
 document.getElementById("logoutButton").addEventListener("click", () => Intraht.logout());
 
@@ -685,7 +711,7 @@ document.getElementById("logoutButton").addEventListener("click", () => Intraht.
 
   const params = new URLSearchParams(location.search);
   if (params.get("action") === "new") {
-    document.getElementById("taskTitle").focus();
+    openNewTask();
   }
 
   renderTasks();

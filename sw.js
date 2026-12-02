@@ -2,7 +2,7 @@
    - Nur statische Dateien werden zwischengespeichert.
    - API-Antworten und HTML-Seiten (enthalten Nutzerdaten) werden NIE gecacht.
    - Offline: freundliche Hinweisseite statt Browserfehler. */
-const VERSION = "intraht-v3";
+const VERSION = "intraht-v4";
 const STATIC = [
   "offline.html",
   "assets/css/app.css",
@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
           if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
           return res;
         })
-        .catch(() => caches.match(req))
+        .catch(() => caches.match(req, { ignoreSearch: true }))
     );
   }
 });

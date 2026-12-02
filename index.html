@@ -20,18 +20,18 @@
       background-size: 40px 40px;
     }
   </style>
-  <link rel="stylesheet" href="assets/css/fonts.css" />
-  <link rel="stylesheet" href="assets/css/index.css" />
+  <link rel="stylesheet" href="assets/css/fonts.css?v=ce5dfaf5" />
+  <link rel="stylesheet" href="assets/css/auth.css?v=9ae1263b" />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="IntraHT" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="assets/css/app.css" />
-  <script src="assets/js/intraht.js" defer></script>
+  <link rel="stylesheet" href="assets/css/app.css?v=095bd599" />
+  <script src="assets/js/intraht.js?v=bc4b925f" defer></script>
 </head>
 
 <body class="font-sans text-on-background bg-architectural min-h-screen flex flex-col">
@@ -76,7 +76,7 @@
             <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline text-[20px]">mail</span>
             <input
               class="w-full bg-surface-bright border border-outline-variant rounded-DEFAULT py-3 pl-10 pr-4 text-sm focus:ring-0 focus:border-primary transition-all placeholder:text-outline"
-              id="email"
+              id="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email"
               name="email"
               placeholder="name@unternehmen.de"
               type="email"
@@ -155,9 +155,9 @@
       </p>
 
       <div class="flex flex-wrap justify-center gap-6 md:gap-8">
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Datenschutz</a>
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Impressum</a>
-        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="#">Support</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="datenschutz.html">Datenschutz</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html">Impressum</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html#kontakt">Support</a>
       </div>
     </div>
   </footer>
@@ -242,6 +242,10 @@
     document.querySelectorAll(".language-btn").forEach((button) => {
       button.addEventListener("click", () => setLanguage(button.dataset.lang));
     });
+
+    if (new URLSearchParams(location.search).has("set")) {
+      showMessage("Passwort gespeichert. Bitte melden Sie sich an.", "success");
+    }
 
     document.getElementById("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();

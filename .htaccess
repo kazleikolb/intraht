@@ -11,3 +11,14 @@ Options -Indexes
     Header set Cache-Control "no-cache"
   </IfModule>
 </Files>
+
+# Caching: Seiten, CSS und JS bei jedem Aufruf prüfen lassen (ETag spart die Übertragung),
+# damit Smartphones nach einem Update sofort die neue Version laden.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|css|js|webmanifest)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(woff2|png)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>

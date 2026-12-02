@@ -10,7 +10,14 @@ const containerQueries = require("@tailwindcss/container-queries");
 
 const root = path.resolve(__dirname, "..");
 const nm = path.join(__dirname, "node_modules");
-const pages = ["index", "dashboard", "tasks", "weeklies"];
+// name = Ausgabedatei, config = Tailwind-Konfiguration, content = HTML-Dateien, die gescannt werden
+const pages = [
+  { name: "auth", config: "index", content: ["index.html", "forgot-password.html", "reset-password.html", "impressum.html", "datenschutz.html"] },
+  { name: "dashboard", config: "dashboard", content: ["dashboard.html"] },
+  { name: "tasks", config: "tasks", content: ["tasks.html"] },
+  { name: "weeklies", config: "weeklies", content: ["weeklies.html"] },
+  { name: "team", config: "tasks", content: ["team.html"] }
+];
 
 function copy(from, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -23,16 +30,16 @@ function minify(css) {
 
 (async () => {
   for (const page of pages) {
-    const cfg = require(path.join(__dirname, "configs", page + ".js"));
+    const cfg = require(path.join(__dirname, "configs", page.config + ".js"));
     const config = {
       ...cfg,
-      content: [path.join(root, page + ".html"), path.join(root, "assets/js/intraht.js")],
+      content: [...page.content.map((f) => path.join(root, f)), path.join(root, "assets/js/intraht.js")],
       plugins: [forms, containerQueries]
     };
     const out = await postcss([tailwind(config)]).process("@tailwind base;@tailwind components;@tailwind utilities;", { from: undefined });
-    const file = path.join(root, "assets/css", page + ".css");
+    const file = path.join(root, "assets/css", page.name + ".css");
     fs.writeFileSync(file, minify(out.css));
-    console.log(page + ".css", (fs.statSync(file).size / 1024).toFixed(1) + " KB");
+    console.log(page.name + ".css", (fs.statSync(file).size / 1024).toFixed(1) + " KB");
   }
 
   // Schriften lokal (DSGVO: keine Anfragen an Google, funktioniert offline)
@@ -49,4 +56,20 @@ function minify(css) {
 
   copy(path.join(nm, "sortablejs/Sortable.min.js"), path.join(root, "assets/js/vendor/Sortable.min.js"));
   console.log("Schriften und Sortable kopiert.");
+
+  // Cache-Busting: ?v=<Hash> an lokale CSS/JS-Links, damit geänderte Dateien sofort neu geladen werden
+  const crypto = require("crypto");
+  for (const file of fs.readdirSync(root).filter((f) => f.endsWith(".html"))) {
+    const fp = path.join(root, file);
+    let html = fs.readFileSync(fp, "utf8");
+    html = html.replace(/((?:href|src)=")(assets\/(?:css|js)\/[^"?#]+)(?:\?v=[a-f0-9]+)?(")/g, (m, a, asset, c) => {
+      const f = path.join(root, asset);
+      if (!fs.existsSync(f)) return m;
+      const v = crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8);
+      return `${a}${asset}?v=${v}${c}`;
+    });
+    fs.writeFileSync(fp, html);
+  }
+  console.log("Versionsnummern in HTML-Links gesetzt.");
+
 })().catch((e) => { console.error(e); process.exit(1); });
