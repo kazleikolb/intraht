@@ -56,4 +56,20 @@ function minify(css) {
 
   copy(path.join(nm, "sortablejs/Sortable.min.js"), path.join(root, "assets/js/vendor/Sortable.min.js"));
   console.log("Schriften und Sortable kopiert.");
+
+  // Cache-Busting: ?v=<Hash> an lokale CSS/JS-Links, damit geänderte Dateien sofort neu geladen werden
+  const crypto = require("crypto");
+  for (const file of fs.readdirSync(root).filter((f) => f.endsWith(".html"))) {
+    const fp = path.join(root, file);
+    let html = fs.readFileSync(fp, "utf8");
+    html = html.replace(/((?:href|src)=")(assets\/(?:css|js)\/[^"?#]+)(?:\?v=[a-f0-9]+)?(")/g, (m, a, asset, c) => {
+      const f = path.join(root, asset);
+      if (!fs.existsSync(f)) return m;
+      const v = crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex").slice(0, 8);
+      return `${a}${asset}?v=${v}${c}`;
+    });
+    fs.writeFileSync(fp, html);
+  }
+  console.log("Versionsnummern in HTML-Links gesetzt.");
+
 })().catch((e) => { console.error(e); process.exit(1); });
