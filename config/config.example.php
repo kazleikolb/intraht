@@ -7,4 +7,8 @@ return [
     'db_user' => 'DB_USER',
     'db_pass' => 'DB_PASSWORT',
     'session_lifetime_days' => 30,     // Dauer bei "Angemeldet bleiben"
+    'base_url' => '',                  // z. B. https://intranet.example.de (leer = automatisch erkennen)
+    'mail_from' => 'noreply@example.de', // Absender, Domain muss zu IONOS-Postfach/Domain passen
+    'mail_from_name' => 'IntraHT',
+    'mail_debug' => false,             // true: Mails nur ins Fehlerlog schreiben (Entwicklung)
 ];
