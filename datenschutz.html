@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntraHT | Datenschutz</title>
+  <style>
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .bg-architectural { background-color: #fdf8f8; background-image: radial-gradient(circle at 2px 2px, #e5e2e1 1px, transparent 0); background-size: 40px 40px; }
+    mark.todo { background: #fff3cd; color: #7a4d00; padding: 0 3px; }
+  </style>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/auth.css" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <script src="assets/js/intraht.js" defer></script>
+</head>
+
+<body class="font-sans text-on-background bg-architectural min-h-screen flex flex-col">
+  <!-- ENTWURF: Alle gelb markierten [Platzhalter] vor Veröffentlichung durch die tatsächlichen Angaben ersetzen
+       und den Text rechtlich prüfen lassen. Er beschreibt den technischen Stand der App, ersetzt aber keine Rechtsberatung. -->
+  <main class="flex-grow flex justify-center px-gutter py-section-margin">
+    <article class="w-full max-w-[760px] bg-white border border-outline-variant shadow-[0_4px_20px_rgba(0,0,0,0.04)] p-8 md:p-12 space-y-6 text-[15px] leading-7">
+      <a href="index.html" class="inline-flex items-center gap-1 text-[12px] font-semibold text-accent-orange hover:underline"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Zur Anmeldung</a>
+      <h1 class="text-[28px] leading-9 font-bold tracking-tight">Datenschutzerklärung</h1>
+      <p>Diese Erklärung beschreibt, wie im internen System IntraHT personenbezogene Daten verarbeitet werden.</p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Verantwortlicher</h2>
+      <p><mark class="todo">[Name und Anschrift der Kanzlei]</mark><br>E-Mail: <mark class="todo">[E-Mail-Adresse]</mark><br>Datenschutzbeauftragte(r), falls bestellt: <mark class="todo">[Name und Kontakt]</mark></p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Zweck und Rechtsgrundlage</h2>
+      <p>IntraHT dient der internen Organisation (Aufgaben, Freigaben, Weekly-Besprechungen). Verarbeitet werden Daten zur Bereitstellung des Zugangs und der Funktionen. Rechtsgrundlagen sind, je nach Personenkreis, Art. 6 Abs. 1 lit. b DSGVO und § 26 BDSG (Beschäftigungsverhältnis) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren und effizienten internen Organisation). <mark class="todo">[Rechtsgrundlagen prüfen und ggf. anpassen]</mark></p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Verarbeitete Daten</h2>
+      <ul class="list-disc pl-6 space-y-1">
+        <li><strong>Kontodaten:</strong> Name, E-Mail-Adresse, Rolle, Sprache, Passwort (nur als Hash gespeichert), Zeitpunkte von Einladung, Aktivierung und letzter Anmeldung.</li>
+        <li><strong>Inhalte:</strong> von Nutzern eingegebene Aufgaben, Fristen, Kommentare, Weekly-Agenden, Beschlüsse und Teilnehmerlisten.</li>
+        <li><strong>Protokolldaten:</strong> ein Aktivitätsprotokoll zu Änderungen an Aufgaben, Weeklies und Konten (wer hat wann was geändert).</li>
+        <li><strong>Sicherheitsdaten:</strong> bei Anmelde- und Passwort-Zurücksetzen-Anfragen werden E-Mail-Adresse und IP-Adresse kurzzeitig gespeichert, um Missbrauch (Passwort-Raten) zu begrenzen. Diese Einträge werden nach spätestens 24 Stunden gelöscht.</li>
+      </ul>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Cookies und Dritte</h2>
+      <p>Es wird ausschließlich ein technisch notwendiges Sitzungs-Cookie („intraht_sid“) gesetzt, das die Anmeldung aufrechterhält. Es gibt keine Analyse- oder Werbe-Tools. Schriften und Skripte werden vom eigenen Server geladen; es werden keine Anfragen an Drittanbieter-CDNs gestellt.</p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Empfänger und Hosting</h2>
+      <p>Hosting und E-Mail-Versand erfolgen über <mark class="todo">[Hosting-Anbieter, z. B. IONOS SE, Elgendorfstr. 57, 56410 Montabaur]</mark> auf Grundlage eines Auftragsverarbeitungsvertrags. <mark class="todo">[Weitere Empfänger, falls vorhanden]</mark></p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Speicherdauer</h2>
+      <p>Kontodaten und Inhalte werden gespeichert, solange das Konto besteht bzw. der Zweck es erfordert. Deaktivierte Konten bleiben zur Nachvollziehbarkeit des Aktivitätsprotokolls erhalten. <mark class="todo">[Konkrete Aufbewahrungs- und Löschfristen festlegen]</mark></p>
+      <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Ihre Rechte</h2>
+      <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Wenden Sie sich dazu an die oben genannte Stelle.</p>
+      <p>Sie haben außerdem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, z. B. bei: <mark class="todo">[zuständige Aufsichtsbehörde]</mark>.</p>
+      <p class="text-[13px] text-zinc-400">Stand: <mark class="todo">[Datum]</mark></p>
+
+    </article>
+  </main>
+  <footer class="w-full py-8 mt-auto border-t border-zinc-100 bg-zinc-50">
+    <div class="flex flex-col md:flex-row justify-between items-center px-8 md:px-12 max-w-[1440px] mx-auto w-full gap-4">
+      <p class="text-[11px] uppercase tracking-widest font-medium text-zinc-400">© 2026 IntraHT. Internal leadership platform.</p>
+      <div class="flex flex-wrap justify-center gap-6 md:gap-8">
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="datenschutz.html">Datenschutz</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html">Impressum</a>
+        <a class="text-[11px] uppercase tracking-widest font-medium text-zinc-400 hover:text-zinc-900 transition-colors" href="impressum.html#kontakt">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
