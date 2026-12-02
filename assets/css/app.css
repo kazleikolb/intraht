@@ -20,7 +20,7 @@
 
   header.fixed h2 { display: none !important; }
   div:has(> #weeklyTaskInput) { flex-wrap: wrap; }
-  #weeklyTaskInput { flex: 1 1 100%; min-width: 0; order: 5; }
+  #weeklyTaskInput { flex: 1 1 200px; min-width: 0; order: 5; }
   #addWeeklyTask { order: 6; }
 
   /* Raster und Leisten */
@@ -48,4 +48,91 @@
 }
 
 /* Installierte App: kein Text-Zoom beim Fokussieren von Feldern auf iOS */
-@media (max-width: 1023px) { input, select, textarea { font-size: 16px; } }
+@media (max-width: 1023px) {
+  /* 16 px verhindert den automatischen Zoom von iOS beim Fokussieren */
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px !important; }
+}
+
+/* ---- Touch-Geräte ohne Hover: Aktionen, die sonst nur beim Überfahren erscheinen, immer zeigen ---- */
+@media (hover: none) {
+  .opacity-0.group-hover\:opacity-100:not(.absolute) { opacity: 1 !important; }
+  .hidden.group-hover\:flex { display: flex !important; }
+  button, a, select, summary, label { touch-action: manipulation; }
+  * { -webkit-tap-highlight-color: rgba(255, 106, 0, .12); }
+}
+
+/* ---- Smartphone / Tablet hochkant ---- */
+@media (max-width: 1023px) {
+  /* Touch-Ziele mindestens 44 px */
+  header.fixed button, .scope-btn, #listViewButton, #kanbanViewButton, #prevWeek, #nextWeek,
+  #addWeeklyTask, #addDecision, #addComment, #addAgenda, #addParticipant, #completeWeekly,
+  .delete-task, .weekly-del, [data-decide], [data-act], #toggleInvite, #cancelInvite, #sendInvite,
+  #saveLayoutButton, #resetLayoutButton, .week-tab, .weekly-scope-btn, #exportPdf { min-height: 44px; min-width: 44px; }
+  [data-del-agenda], [data-del-dec], [data-del-comment], .weekly-del {
+    min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  }
+  main a.text-\[11px\] { display: inline-flex; align-items: center; min-height: 44px; }
+  select, input:not([type="checkbox"]):not([type="radio"]) { min-height: 44px; }
+  .task-check, .weekly-task-check, input[type="checkbox"] { width: 22px !important; height: 22px !important; }
+  .ih-bottom-nav a { min-height: 60px; }
+  #doneToggle, #weeklyDoneToggle { min-height: 44px; }
+
+  /* Aufgabenliste als Karten statt breiter Tabelle */
+  #listView table, #listView tbody, #listView tr, #listView td { display: block; }
+  #listView thead { display: none; }
+  #listView tr.task-row {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto;
+    grid-template-areas: "chk title title del" ". status who due";
+    align-items: center; row-gap: 6px; padding: 10px 8px; border-bottom: 1px solid #f4f4f5;
+  }
+  #listView tr.task-row > td { padding: 0 !important; background: transparent !important; }
+  #listView tr.task-row > td:nth-child(1) { grid-area: chk; display: flex; align-items: center; justify-content: center; min-height: 44px; }
+  #listView tr.task-row > td:nth-child(2) { grid-area: title; padding-left: 4px !important; }
+  #listView tr.task-row > td:nth-child(3) { grid-area: status; }
+  #listView tr.task-row > td:nth-child(4) { display: none; } /* Priorität steht als Punkt am Titel */
+  #listView tr.task-row > td:nth-child(5) { grid-area: who; padding: 0 8px !important; }
+  #listView tr.task-row > td:nth-child(6) { grid-area: due; font-size: 12px; }
+  #listView tr.task-row > td:nth-child(7) { grid-area: del; display: flex; justify-content: flex-end; }
+  #listView tr.task-row .status-select { min-height: 44px; }
+  #listView tr.task-row td[colspan] { grid-column: 1 / -1; }
+
+  /* Kanban: seitlich wischen, eine Spalte einrasten */
+  #kanbanBoard:not(.hidden) {
+    display: flex !important; overflow-x: auto; gap: 12px; scroll-snap-type: x mandatory;
+    margin-left: -1rem; margin-right: -1rem; padding: 0 1rem 8px; -webkit-overflow-scrolling: touch;
+  }
+  #kanbanBoard > div { flex: 0 0 82%; scroll-snap-align: center; }
+
+  /* „Neue Aufgabe“ als Bottom-Sheet, ausgelöst über den Plus-Button */
+  main aside > *:has(#quickTaskForm) {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; margin: 0 !important;
+    max-height: 88vh; overflow-y: auto; border-radius: 16px 16px 0 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    transform: translateY(110%); transition: transform .25s ease; box-shadow: 0 -8px 32px rgba(0,0,0,.18);
+  }
+  body.sheet-open main aside > *:has(#quickTaskForm) { transform: none; }
+  .ih-scrim { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,.4); display: none; }
+  body.sheet-open .ih-scrim { display: block; }
+  body.sheet-open #floatingCreateTask { display: none; }
+  .ih-sheet-close { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+
+  /* Weekly: Aufgaben/Beschlüsse (Mitte) vor Agenda und Protokoll */
+  body:has(#agendaList) .grid-cols-12 > .col-span-6 { order: -1; }
+  body:has(#agendaList) .grid-cols-12 > .col-span-3 { order: 1; }
+  #participantList > div button { width: 24px; height: 24px; min-width: 24px; min-height: 24px; }
+
+  /* Dashboard: Freigabe-Buttons groß und nebeneinander */
+  [data-decide] { flex: 1; }
+  #widgetGrid section h3 { line-height: 1.3; }
+
+  /* Login & Auth-Seiten */
+  .language-btn { padding: 12px 10px; min-width: 44px; min-height: 44px; }
+  footer a, a[href="forgot-password.html"], main > section a[href="index.html"] { display: inline-flex; align-items: center; min-height: 44px; }
+  footer .flex-wrap { gap: 0 8px !important; }
+  section.max-w-\[440px\], article { padding: 24px !important; }
+}
+
+@media (max-width: 380px) {
+  main .px-8 { padding-left: .75rem !important; padding-right: .75rem !important; }
+  .ih-bottom-nav a { font-size: 9px; letter-spacing: .02em; }
+}
