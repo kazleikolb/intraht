@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../config/weekly.php';
 
 const STATUSES = ['open', 'in_progress', 'blocked', 'review', 'done', 'deferred'];
 const PRIORITIES = ['low', 'medium', 'high', 'critical'];
@@ -53,7 +54,7 @@ function task_detail(PDO $pdo, int $id): array
 {
     $t = $pdo->prepare(
         "SELECT t.id, t.title, t.description, t.status, t.priority, t.due_date, t.owner_id, t.reviewer_id,
-                t.created_by, t.completed_at, t.approved_at, t.approved_by, t.created_at, t.updated_at,
+                t.created_by, t.source, t.weekly_id, t.completed_at, t.approved_at, t.approved_by, t.created_at, t.updated_at,
                 CONCAT_WS(' ', o.first_name, o.last_name) AS owner_name
          FROM tasks t LEFT JOIN users o ON o.id = t.owner_id WHERE t.id = ?"
     );
@@ -97,6 +98,18 @@ function sync_participants(PDO $pdo, int $taskId, mixed $ids): void
     }
 }
 
+if ($method === 'GET' && isset($_GET['activity'])) {
+    [$vis, $params] = visibility($u);
+    $stmt = $pdo->prepare(
+        "SELECT a.action, a.created_at, t.title
+         FROM activity_log a JOIN tasks t ON t.id = a.entity_id
+         WHERE a.entity_type = 'task' AND $vis
+         ORDER BY a.id DESC LIMIT 15"
+    );
+    $stmt->execute($params);
+    json_response(['success' => true, 'activity' => $stmt->fetchAll()]);
+}
+
 if ($method === 'GET') {
     if ($id) {
         if (!load_task($pdo, $u, $id)) {
@@ -134,10 +147,11 @@ if ($method === 'GET') {
     $offset = max(0, (int)($_GET['offset'] ?? 0));
 
     $stmt = $pdo->prepare(
-        "SELECT t.id, t.title, t.status, t.priority, t.due_date, t.owner_id, t.reviewer_id,
+        "SELECT t.id, t.title, t.status, t.priority, t.due_date, t.owner_id, t.reviewer_id, t.source, t.created_at,
+                DATE_FORMAT(w.week_start, '%Y-%m-%d') AS weekly_week,
                 CONCAT_WS(' ', o.first_name, o.last_name) AS owner_name,
                 (t.status NOT IN ('done','deferred') AND t.due_date IS NOT NULL AND t.due_date < CURDATE()) AS is_overdue
-         FROM tasks t LEFT JOIN users o ON o.id = t.owner_id
+         FROM tasks t LEFT JOIN users o ON o.id = t.owner_id LEFT JOIN weeklies w ON w.id = t.weekly_id
          WHERE $where $filter
          ORDER BY FIELD(t.priority,'critical','high','medium','low'), t.due_date IS NULL, t.due_date, t.id DESC
          LIMIT $limit OFFSET $offset"
@@ -169,10 +183,12 @@ if ($method === 'POST') {
     }
     $status = enum_or($in, 'status', ['open', 'in_progress', 'blocked', 'deferred'], 'open');
 
+    $source = enum_or($in, 'source', ['manual', 'weekly'], 'manual');
+
     $pdo->beginTransaction();
     $pdo->prepare(
-        'INSERT INTO tasks (title, description, status, priority, owner_id, reviewer_id, created_by, due_date)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+        'INSERT INTO tasks (title, description, status, priority, owner_id, reviewer_id, created_by, due_date, source, weekly_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )->execute([
         $title,
         isset($in['description']) ? (string)$in['description'] : null,
@@ -182,6 +198,8 @@ if ($method === 'POST') {
         existing_user_id($pdo, $in['reviewer_id'] ?? null),
         $u['id'],
         valid_date($in['due_date'] ?? null),
+        $source,
+        $source === 'weekly' ? (int)ensure_weekly($pdo, require_week($in['weekly_week'] ?? null), (int)$u['id'])['id'] : null,
     ]);
     $newId = (int)$pdo->lastInsertId();
     sync_checklist($pdo, $newId, $in['checklist'] ?? null);

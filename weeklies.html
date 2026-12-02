@@ -331,97 +331,8 @@
      SHARED TASK STORE (identical copy from tasks.html)
      In production: extract to /js/taskStore.js and include
 ──────────────────────────────────────────────────────── -->
+<script src="assets/js/intraht.js"></script>
 <script>
-const TaskStore = (() => {
-  const KEY = "intraht_tasks_v1";
-  const ACTIVITY_KEY = "intraht_task_activity_v1";
-
-  function getAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  }
-  function saveAll(tasks) { localStorage.setItem(KEY, JSON.stringify(tasks)); }
-  function getActivity() {
-    try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; }
-    catch { return []; }
-  }
-  function logActivity(action, taskTitle) {
-    const log = getActivity();
-    log.unshift({ action, taskTitle, at: new Date().toISOString() });
-    if (log.length > 40) log.length = 40;
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(log));
-  }
-  function create(data) {
-    const tasks = getAll();
-    const task = {
-      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      title: data.title,
-      status: data.status || "open",
-      priority: data.priority || "medium",
-      assignee: data.assignee || "",
-      due_date: data.due_date || "",
-      source: data.source || "manual",
-      weekly_id: data.weekly_id || null,
-      created_at: new Date().toISOString()
-    };
-    tasks.unshift(task);
-    saveAll(tasks);
-    logActivity("Erstellt (Weekly)", task.title);
-    return task;
-  }
-  function update(id, changes) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return null;
-    Object.assign(tasks[idx], changes);
-    saveAll(tasks);
-    logActivity("Aktualisiert", tasks[idx].title);
-    return tasks[idx];
-  }
-  function remove(id) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return;
-    const [removed] = tasks.splice(idx, 1);
-    saveAll(tasks);
-    logActivity("Gelöscht", removed.title);
-  }
-  function filter({ scope, assignee, status }) {
-    let tasks = getAll();
-    if (status) tasks = tasks.filter(t => t.status === status);
-    if (scope === "mine" && assignee) tasks = tasks.filter(t => !t.assignee || t.assignee === assignee);
-    return tasks;
-  }
-  return { getAll, create, update, remove, filter };
-})();
-
-/* =========================================================
-   WEEKLY STORE
-   Separate localStorage for weekly-specific data (agenda, decisions, comments)
-========================================================= */
-const WeeklyStore = (() => {
-  const KEY = "intraht_weeklies_v1";
-
-  function getAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
-    catch { return {}; }
-  }
-  function getWeek(weekKey) {
-    const all = getAll();
-    if (!all[weekKey]) {
-      all[weekKey] = { agenda: [], decisions: [], comments: [], participants: ["HT", "SA", "MK"] };
-      localStorage.setItem(KEY, JSON.stringify(all));
-    }
-    return all[weekKey];
-  }
-  function saveWeek(weekKey, data) {
-    const all = getAll();
-    all[weekKey] = data;
-    localStorage.setItem(KEY, JSON.stringify(all));
-  }
-  return { getWeek, saveWeek };
-})();
-
 /* =========================================================
    WEEK NAVIGATION
 ========================================================= */
@@ -435,7 +346,7 @@ function getMonday(date) {
 }
 
 function weekKey(monday) {
-  return monday.toISOString().slice(0,10);
+  return Intraht.localDateKey(monday);
 }
 
 function weekLabel(monday) {
@@ -488,9 +399,9 @@ function renderAgenda() {
     el.innerHTML = `
       <div class="flex-1">
         <p class="text-xs font-semibold">${escHtml(item.title)}</p>
-        ${item.owner ? `<p class="text-[10px] text-zinc-500 mt-0.5">Verantwortlich: ${escHtml(item.owner)}</p>` : ""}
+        ${item.owner_name ? `<p class="text-[10px] text-zinc-500 mt-0.5">Verantwortlich: ${escHtml(item.owner_name)}</p>` : ""}
       </div>
-      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500 transition-all" data-del-agenda="${idx}">
+      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500 transition-all" data-del-agenda="${item.id}">
         <span class="material-symbols-outlined text-[14px]">close</span>
       </button>
     `;
@@ -498,23 +409,23 @@ function renderAgenda() {
   });
 
   document.querySelectorAll("[data-del-agenda]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const d = WeeklyStore.getWeek(wk);
-      d.agenda.splice(parseInt(btn.dataset.delAgenda), 1);
-      WeeklyStore.saveWeek(wk, d);
+    btn.addEventListener("click", async () => {
+      await WeeklyStore.remove(wk, "agenda", btn.dataset.delAgenda);
       renderAgenda();
     });
   });
 }
 
-document.getElementById("addAgenda").addEventListener("click", () => {
+document.getElementById("addAgenda").addEventListener("click", async () => {
   const title = prompt("Agenda-Thema:");
   if (!title?.trim()) return;
-  const owner = prompt("Verantwortlich (Kürzel, optional):");
-  const wk = weekKey(currentMonday);
-  const data = WeeklyStore.getWeek(wk);
-  data.agenda.push({ title: title.trim(), owner: owner?.trim() || "" });
-  WeeklyStore.saveWeek(wk, data);
+  const ownerText = prompt("Verantwortlich (Kürzel oder Name, optional):");
+  let owner = null;
+  if (ownerText?.trim()) {
+    owner = Directory.find(ownerText);
+    if (!owner) { alert("Person nicht gefunden – Punkt wird ohne Verantwortlichen angelegt."); }
+  }
+  await WeeklyStore.add(weekKey(currentMonday), "agenda", { title: title.trim(), owner_id: owner ? owner.id : null });
   renderAgenda();
 });
 
@@ -527,12 +438,12 @@ function renderParticipants() {
   const container = document.getElementById("participantList");
   container.innerHTML = "";
 
-  data.participants.forEach((p, idx) => {
+  data.participants.forEach((p) => {
     const el = document.createElement("div");
     el.className = "group relative";
     el.innerHTML = `
-      <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[11px] font-bold cursor-default" title="${escHtml(p)}">${escHtml(p)}</div>
-      <button class="absolute -top-1 -right-1 hidden group-hover:flex w-4 h-4 bg-red-500 text-white rounded-full items-center justify-center" data-del-part="${idx}">
+      <div class="w-8 h-8 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[11px] font-bold cursor-default" title="${escHtml(p.name)}">${escHtml(Intraht.initialsOf(p.name))}</div>
+      <button class="absolute -top-1 -right-1 hidden group-hover:flex w-4 h-4 bg-red-500 text-white rounded-full items-center justify-center" data-del-part="${p.user_id}">
         <span class="material-symbols-outlined" style="font-size:10px">close</span>
       </button>
     `;
@@ -540,22 +451,19 @@ function renderParticipants() {
   });
 
   document.querySelectorAll("[data-del-part]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const d = WeeklyStore.getWeek(wk);
-      d.participants.splice(parseInt(btn.dataset.delPart), 1);
-      WeeklyStore.saveWeek(wk, d);
+    btn.addEventListener("click", async () => {
+      await WeeklyStore.remove(wk, "participant", btn.dataset.delPart);
       renderParticipants();
     });
   });
 }
 
-document.getElementById("addParticipant").addEventListener("click", () => {
+document.getElementById("addParticipant").addEventListener("click", async () => {
   const name = prompt("Kürzel / Name:");
   if (!name?.trim()) return;
-  const wk = weekKey(currentMonday);
-  const data = WeeklyStore.getWeek(wk);
-  data.participants.push(name.trim().toUpperCase().slice(0,3));
-  WeeklyStore.saveWeek(wk, data);
+  const person = Directory.find(name);
+  if (!person) { alert("Person nicht gefunden."); return; }
+  await WeeklyStore.add(weekKey(currentMonday), "participant", { user_id: person.id });
   renderParticipants();
 });
 
@@ -570,7 +478,7 @@ const statusLabels = {
 };
 
 function renderWeeklyTasks() {
-  const active = TaskStore.filter({ scope: weeklyScope, assignee: activeUser, status: "" })
+  const active = TaskStore.filter({ scope: weeklyScope, status: "" })
     .filter(t => t.status !== "done");
   const done = TaskStore.getAll().filter(t => t.status === "done");
 
@@ -580,7 +488,7 @@ function renderWeeklyTasks() {
   doneContainer.innerHTML = "";
 
   if (active.length === 0) {
-    container.innerHTML = `<div class="px-5 py-4 text-xs text-zinc-400">${weeklyScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle"." : "Keine offenen Aufgaben."}</div>`;
+    container.innerHTML = `<div class="px-5 py-4 text-xs text-zinc-400">${weeklyScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle“." : "Keine offenen Aufgaben."}</div>`;
   }
 
   active.forEach(task => container.appendChild(makeWeeklyTaskRow(task, false)));
@@ -613,23 +521,23 @@ function makeWeeklyTaskRow(task, isDone) {
 
 function attachWeeklyTaskHandlers() {
   document.querySelectorAll(".weekly-task-check").forEach(cb => {
-    cb.addEventListener("change", e => {
-      TaskStore.update(e.target.dataset.id, { status: e.target.checked ? "done" : "open" });
+    cb.addEventListener("change", async e => {
+      await TaskStore.update(e.target.dataset.id, { status: e.target.checked ? "done" : "open" });
       renderWeeklyTasks();
     });
   });
   document.querySelectorAll(".weekly-status-sel").forEach(sel => {
-    sel.addEventListener("change", e => {
-      TaskStore.update(e.target.dataset.id, { status: e.target.value });
+    sel.addEventListener("change", async e => {
+      await TaskStore.update(e.target.dataset.id, { status: e.target.value });
       renderWeeklyTasks();
     });
   });
   document.querySelectorAll(".weekly-del").forEach(btn => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const id = btn.dataset.id;
       const task = TaskStore.getAll().find(t => t.id === id);
       if (task && confirm(`„${task.title}" löschen?`)) {
-        TaskStore.remove(id);
+        await TaskStore.remove(id);
         renderWeeklyTasks();
       }
     });
@@ -642,17 +550,17 @@ taskObserver.observe(document.getElementById("weeklyTaskList"), { childList: tru
 taskObserver.observe(document.getElementById("weeklyDoneList"), { childList: true });
 
 // Add task from weekly
-function addWeeklyTask() {
+async function addWeeklyTask() {
   const val = document.getElementById("weeklyTaskInput").value.trim();
   if (!val) return;
-  TaskStore.create({
+  const ok = await TaskStore.create({
     title: val,
     priority: document.getElementById("weeklyTaskPriority").value,
     assignee: document.getElementById("weeklyTaskAssignee").value,
     source: "weekly",
-    weekly_id: weekKey(currentMonday)
+    weekly_week: weekKey(currentMonday)
   });
-  document.getElementById("weeklyTaskInput").value = "";
+  if (ok) document.getElementById("weeklyTaskInput").value = "";
   renderWeeklyTasks();
 }
 
@@ -695,37 +603,32 @@ function renderDecisions() {
     container.innerHTML = `<p class="text-xs text-zinc-400">Noch keine Entscheidungen.</p>`;
     return;
   }
-  data.decisions.forEach((d, idx) => {
+  data.decisions.forEach((d) => {
     const el = document.createElement("div");
     el.className = "row-anim flex items-start gap-2 bg-zinc-50 border border-zinc-100 rounded p-3 group";
     el.innerHTML = `
       <span class="material-symbols-outlined text-[14px] text-zinc-400 mt-0.5 flex-shrink-0">gavel</span>
-      <p class="flex-1 text-xs">${escHtml(d)}</p>
-      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500" data-del-dec="${idx}">
+      <p class="flex-1 text-xs">${escHtml(d.text)}</p>
+      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500" data-del-dec="${d.id}">
         <span class="material-symbols-outlined text-[14px]">close</span>
       </button>
     `;
     container.appendChild(el);
   });
   document.querySelectorAll("[data-del-dec]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const d = WeeklyStore.getWeek(wk);
-      d.decisions.splice(parseInt(btn.dataset.delDec), 1);
-      WeeklyStore.saveWeek(wk, d);
+    btn.addEventListener("click", async () => {
+      await WeeklyStore.remove(wk, "decision", btn.dataset.delDec);
       renderDecisions();
       updateProtocol();
     });
   });
 }
 
-function addDecision() {
+async function addDecision() {
   const val = document.getElementById("decisionInput").value.trim();
   if (!val) return;
-  const wk = weekKey(currentMonday);
-  const data = WeeklyStore.getWeek(wk);
-  data.decisions.push(val);
-  WeeklyStore.saveWeek(wk, data);
-  document.getElementById("decisionInput").value = "";
+  const ok = await WeeklyStore.add(weekKey(currentMonday), "decision", { text: val });
+  if (ok) document.getElementById("decisionInput").value = "";
   renderDecisions();
   updateProtocol();
 }
@@ -745,39 +648,34 @@ function renderComments() {
     container.innerHTML = `<p class="text-xs text-zinc-400">Noch keine Kommentare.</p>`;
     return;
   }
-  data.comments.forEach((c, idx) => {
+  data.comments.forEach((c) => {
     const el = document.createElement("div");
     el.className = "row-anim flex gap-3 items-start group";
     el.innerHTML = `
-      <div class="w-7 h-7 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0">${escHtml(activeUser)}</div>
+      <div class="w-7 h-7 rounded-full bg-zinc-900 text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0"title="${escHtml(c.author_name)}">${escHtml(Intraht.initialsOf(c.author_name))}</div>
       <div class="flex-1 bg-zinc-50 rounded-lg px-3 py-2">
         <p class="text-xs">${escHtml(c.text)}</p>
-        <p class="text-[10px] text-zinc-400 mt-1">${new Date(c.at).toLocaleTimeString("de-DE", {hour:"2-digit",minute:"2-digit"})}</p>
+        <p class="text-[10px] text-zinc-400 mt-1">${new Date(Intraht.parseTs(c.created_at)).toLocaleTimeString("de-DE", {hour:"2-digit",minute:"2-digit"})}</p>
       </div>
-      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500 mt-1" data-del-comment="${idx}">
+      <button class="opacity-0 group-hover:opacity-100 text-zinc-300 hover:text-red-500 mt-1" data-del-comment="${c.id}">
         <span class="material-symbols-outlined text-[14px]">close</span>
       </button>
     `;
     container.appendChild(el);
   });
   document.querySelectorAll("[data-del-comment]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const d = WeeklyStore.getWeek(wk);
-      d.comments.splice(parseInt(btn.dataset.delComment), 1);
-      WeeklyStore.saveWeek(wk, d);
+    btn.addEventListener("click", async () => {
+      await WeeklyStore.remove(wk, "comment", btn.dataset.delComment);
       renderComments();
     });
   });
 }
 
-function addComment() {
+async function addComment() {
   const val = document.getElementById("commentInput").value.trim();
   if (!val) return;
-  const wk = weekKey(currentMonday);
-  const data = WeeklyStore.getWeek(wk);
-  data.comments.push({ text: val, author: activeUser, at: new Date().toISOString() });
-  WeeklyStore.saveWeek(wk, data);
-  document.getElementById("commentInput").value = "";
+  const ok = await WeeklyStore.add(weekKey(currentMonday), "comment", { text: val });
+  if (ok) document.getElementById("commentInput").value = "";
   renderComments();
 }
 document.getElementById("addComment").addEventListener("click", addComment);
@@ -796,7 +694,7 @@ function renderCarryOver() {
   const carry = TaskStore.getAll().filter(t => {
     if (t.status === "done") return false;
     if (!t.created_at) return false;
-    return new Date(t.created_at) < currentMonday;
+    return new Date(Intraht.parseTs(t.created_at)) < currentMonday;
   });
 
   const container = document.getElementById("carryOverList");
@@ -828,7 +726,7 @@ function updateProtocol() {
   const wk = weekKey(currentMonday);
   const data = WeeklyStore.getWeek(wk);
   const allTasks = TaskStore.getAll();
-  const weeklyTasks = allTasks.filter(t => t.weekly_id === wk || t.source === "weekly");
+  const weeklyTasks = allTasks.filter(t => t.weekly_week === wk);
   document.getElementById("protTasks").textContent = weeklyTasks.length;
   document.getElementById("protDecisions").textContent = data.decisions.length;
 }
@@ -836,21 +734,23 @@ function updateProtocol() {
 /* =========================================================
    WEEK NAVIGATION
 ========================================================= */
-document.getElementById("prevWeek").addEventListener("click", () => {
+document.getElementById("prevWeek").addEventListener("click", async () => {
   currentMonday.setDate(currentMonday.getDate() - 7);
-  renderAll();
+  await renderAll();
 });
-document.getElementById("nextWeek").addEventListener("click", () => {
+document.getElementById("nextWeek").addEventListener("click", async () => {
   currentMonday.setDate(currentMonday.getDate() + 7);
-  renderAll();
+  await renderAll();
 });
 
 /* =========================================================
    COMPLETE WEEKLY
 ========================================================= */
-document.getElementById("completeWeekly").addEventListener("click", () => {
-  if (!confirm("Weekly wirklich abschließen? Nicht erledigte Aufgaben bleiben für die nächste Woche sichtbar.")) return;
-  alert("Weekly abgeschlossen. Carry-over wird beim nächsten Öffnen angezeigt.");
+document.getElementById("completeWeekly").addEventListener("click", async () => {
+  if (!confirm("Weekly wirklich abschließen? Danach ist es schreibgeschützt. Offene Agenda-Punkte werden in die nächste Woche übernommen.")) return;
+  if (await WeeklyStore.complete(weekKey(currentMonday))) {
+    await renderAll();
+  }
 });
 
 /* =========================================================
@@ -870,7 +770,9 @@ function escHtml(str) {
 /* =========================================================
    FULL RENDER
 ========================================================= */
-function renderAll() {
+async function renderAll() {
+  try { await WeeklyStore.load(weekKey(currentMonday)); }
+  catch (e) { alert("Weekly konnte nicht geladen werden: " + e.message); }
   renderWeekTabs();
   renderAgenda();
   renderParticipants();
@@ -879,35 +781,28 @@ function renderAll() {
   renderComments();
   renderCarryOver();
   updateProtocol();
+  const locked = WeeklyStore.isLocked(weekKey(currentMonday));
+  const btn = document.getElementById("completeWeekly");
+  btn.disabled = locked;
+  btn.classList.toggle("opacity-50", locked);
+  btn.title = locked ? "Dieses Weekly ist bereits abgeschlossen" : "";
 }
 
 /* =========================================================
-   AUTH + INIT
+   INIT (Anmeldung erforderlich)
 ========================================================= */
-async function requireAuth() {
-  try {
-    const res = await fetch("api/me.php", { headers: { "Accept": "application/json" } });
-    if (!res.ok) return { name: "HT Management" };
-    const r = await res.json();
-    return r.success && r.user ? r.user : { name: "HT Management" };
-  } catch {
-    return { name: "HT Management" };
-  }
-}
-
-function initialsFromUser(user) {
-  const parts = (user.name || user.email || "HT").split(/[ .@_-]+/).filter(Boolean);
-  return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
-}
-
 (async function init() {
-  const user = await requireAuth();
-  activeUser = initialsFromUser(user);
+  const user = await Intraht.requireAuth();
+  activeUser = Intraht.initialsOf(user.name);
   document.getElementById("userInitials").textContent = activeUser;
-  document.getElementById("logoutButton").addEventListener("click", async () => {
-    try { await fetch("api/logout.php", { method: "POST" }); } finally { window.location.href = "index.html"; }
-  });
-  renderAll();
+  document.getElementById("logoutButton").addEventListener("click", () => Intraht.logout());
+
+  await Directory.load();
+  Directory.fillSelect(document.getElementById("weeklyTaskAssignee"), "Nicht zugewiesen", user.id);
+  try { await TaskStore.load(); }
+  catch (e) { alert("Aufgaben konnten nicht geladen werden: " + e.message); }
+
+  await renderAll();
 })();
 </script>
 

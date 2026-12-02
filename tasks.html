@@ -377,106 +377,8 @@
      TASK STORE  –  gemeinsame Datenschicht
      Wird auch von weeklies.html genutzt
 ──────────────────────────────────────────────── -->
+<script src="assets/js/intraht.js"></script>
 <script>
-/* =========================================================
-   TASK STORE
-   Alle Operationen laufen über dieses Objekt.
-   Daten liegen in localStorage unter "intraht_tasks_v1".
-   Wird von tasks.html UND weeklies.html gleichermaßen genutzt.
-========================================================= */
-const TaskStore = (() => {
-  const KEY = "intraht_tasks_v1";
-  const ACTIVITY_KEY = "intraht_task_activity_v1";
-
-  function getAll() {
-    try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch { return []; }
-  }
-
-  function saveAll(tasks) {
-    localStorage.setItem(KEY, JSON.stringify(tasks));
-  }
-
-  function getActivity() {
-    try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY)) || []; }
-    catch { return []; }
-  }
-
-  function logActivity(action, taskTitle) {
-    const log = getActivity();
-    log.unshift({ action, taskTitle, at: new Date().toISOString() });
-    if (log.length > 40) log.length = 40;
-    localStorage.setItem(ACTIVITY_KEY, JSON.stringify(log));
-  }
-
-  function create(data) {
-    const tasks = getAll();
-    const task = {
-      id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      title: data.title,
-      status: data.status || "open",
-      priority: data.priority || "medium",
-      assignee: data.assignee || "",
-      due_date: data.due_date || "",
-      source: data.source || "manual",
-      weekly_id: data.weekly_id || null,
-      created_at: new Date().toISOString()
-    };
-    tasks.unshift(task);
-    saveAll(tasks);
-    logActivity("Erstellt", task.title);
-    return task;
-  }
-
-  function update(id, changes) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return null;
-    Object.assign(tasks[idx], changes);
-    saveAll(tasks);
-    logActivity("Aktualisiert", tasks[idx].title);
-    return tasks[idx];
-  }
-
-  function remove(id) {
-    const tasks = getAll();
-    const idx = tasks.findIndex(t => t.id === id);
-    if (idx === -1) return;
-    const [removed] = tasks.splice(idx, 1);
-    saveAll(tasks);
-    logActivity("Gelöscht", removed.title);
-  }
-
-  function filter({ scope, status, priority, assignee, search }) {
-    let tasks = getAll();
-    if (scope === "mine" && assignee) tasks = tasks.filter(t => t.assignee === assignee || t.assignee === "");
-    if (status) tasks = tasks.filter(t => t.status === status);
-    if (priority) tasks = tasks.filter(t => t.priority === priority);
-    if (search) {
-      const q = search.toLowerCase();
-      tasks = tasks.filter(t => t.title.toLowerCase().includes(q));
-    }
-    return tasks;
-  }
-
-  return { getAll, create, update, remove, filter, getActivity };
-})();
-
-/* seed demo data if empty */
-(function seedDemo() {
-  if (TaskStore.getAll().length > 0) return;
-  const demos = [
-    { title: "Krisenplaybook prüfen", priority: "high", assignee: "HT", status: "open", due_date: new Date().toISOString().slice(0,10) },
-    { title: "GF-Entscheidung vorbereiten", priority: "medium", assignee: "SA", status: "in_progress", due_date: "" },
-    { title: "Compliance-Fristen kontrollieren", priority: "critical", assignee: "HT", status: "review", due_date: "" },
-    { title: "AÜG-Frist prüfen", priority: "high", assignee: "MK", status: "open", due_date: "" },
-    { title: "Onboarding-Checkliste aktualisieren", priority: "low", assignee: "JB", status: "done", due_date: "" },
-    { title: "Q2-Report Zusammenfassung", priority: "medium", assignee: "HT", status: "done", due_date: "" }
-  ];
-  demos.forEach(d => TaskStore.create(d));
-})();
-
-
 /* =========================================================
    PAGE STATE
 ========================================================= */
@@ -630,7 +532,7 @@ function renderTasks() {
   if (active.length === 0) {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td colspan="7" class="px-6 py-8 text-center text-sm text-zinc-400">
-      ${currentScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle" oder lege eine neue Aufgabe an." : "Keine Aufgaben gefunden."}
+      ${currentScope === "mine" ? "Keine eigenen Aufgaben. Wechsle zu „Alle“ oder lege eine neue Aufgabe an." : "Keine Aufgaben gefunden."}
     </td>`;
     tbody.appendChild(tr);
   } else {
@@ -667,30 +569,30 @@ function renderTasks() {
 function attachRowHandlers() {
   // Checkbox → toggle done
   document.querySelectorAll(".task-check").forEach(cb => {
-    cb.addEventListener("change", e => {
+    cb.addEventListener("change", async e => {
       const id = e.target.dataset.id;
       const task = TaskStore.getAll().find(t => t.id === id);
       if (!task) return;
-      TaskStore.update(id, { status: e.target.checked ? "done" : "open" });
+      await TaskStore.update(id, { status: e.target.checked ? "done" : "open" });
       renderTasks();
     });
   });
 
   // Status select
   document.querySelectorAll(".status-select").forEach(sel => {
-    sel.addEventListener("change", e => {
-      TaskStore.update(e.target.dataset.id, { status: e.target.value });
+    sel.addEventListener("change", async e => {
+      await TaskStore.update(e.target.dataset.id, { status: e.target.value });
       renderTasks();
     });
   });
 
   // Delete
   document.querySelectorAll(".delete-task").forEach(btn => {
-    btn.addEventListener("click", e => {
+    btn.addEventListener("click", async e => {
       const id = e.currentTarget.dataset.id;
       const task = TaskStore.getAll().find(t => t.id === id);
       if (task && confirm(`„${task.title}" wirklich löschen?`)) {
-        TaskStore.remove(id);
+        await TaskStore.remove(id);
         renderTasks();
       }
     });
@@ -779,18 +681,20 @@ document.getElementById("kanbanViewButton").addEventListener("click", () => {
 /* =========================================================
    CREATE TASK FORM
 ========================================================= */
-document.getElementById("quickTaskForm").addEventListener("submit", e => {
+document.getElementById("quickTaskForm").addEventListener("submit", async e => {
   e.preventDefault();
   const title = document.getElementById("taskTitle").value.trim();
   if (!title) return;
-  TaskStore.create({
+  const source = document.getElementById("taskSource").value;
+  const ok = await TaskStore.create({
     title,
     priority: document.getElementById("taskPriority").value,
     assignee: document.getElementById("taskAssignee").value,
     due_date: document.getElementById("taskDueDate").value || "",
-    source: document.getElementById("taskSource").value
+    source,
+    weekly_week: source === "weekly" ? Intraht.currentWeekKey() : undefined
   });
-  document.getElementById("quickTaskForm").reset();
+  if (ok) document.getElementById("quickTaskForm").reset();
   renderTasks();
 });
 
@@ -803,35 +707,21 @@ document.getElementById("floatingCreateTask").addEventListener("click", () => {
   document.getElementById("taskTitle").scrollIntoView({ behavior: "smooth" });
 });
 
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  try { await fetch("api/logout.php", { method: "POST" }); } finally { window.location.href = "index.html"; }
-});
+document.getElementById("logoutButton").addEventListener("click", () => Intraht.logout());
 
 /* =========================================================
-   AUTH + INIT
+   INIT (Anmeldung erforderlich)
 ========================================================= */
-async function requireAuth() {
-  try {
-    const res = await fetch("api/me.php", { headers: { "Accept": "application/json" } });
-    if (!res.ok) return { name: "HT Management", email: "ht@intraht.local" };
-    const r = await res.json();
-    return r.success && r.user ? r.user : { name: "HT Management", email: "ht@intraht.local" };
-  } catch {
-    return { name: "HT Management", email: "ht@intraht.local" };
-  }
-}
-
-function initialsFromUser(user) {
-  const parts = (user.name || user.email || "HT").split(/[ .@_-]+/).filter(Boolean);
-  return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
-}
-
 (async function init() {
-  const user = await requireAuth();
-  activeUser = initialsFromUser(user);
+  const user = await Intraht.requireAuth();
+  activeUser = Intraht.initialsOf(user.name);
   document.getElementById("userInitials").textContent = activeUser;
 
-  // Check URL params (e.g. from dashboard "Neue Aufgabe" button)
+  await Directory.load();
+  Directory.fillSelect(document.getElementById("taskAssignee"), "Nicht zugewiesen", "");
+  try { await TaskStore.load(); }
+  catch (e) { alert("Aufgaben konnten nicht geladen werden: " + e.message); }
+
   const params = new URLSearchParams(location.search);
   if (params.get("action") === "new") {
     document.getElementById("taskTitle").focus();

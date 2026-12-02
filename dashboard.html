@@ -239,6 +239,7 @@
     </span>
   </button>
 
+  <script src="assets/js/intraht.js"></script>
   <script>
     const STORAGE_KEY = "intraht_dashboard_layout_v1";
 
@@ -739,28 +740,8 @@
       renderDashboard();
     }
 
-    async function requireAuth() {
-      try {
-        const response = await fetch("api/me.php", {
-          method: "GET",
-          headers: { "Accept": "application/json" }
-        });
-
-        if (!response.ok) {
-          return { name: "HT Management", email: "management@intraht.local" };
-        }
-
-        const result = await response.json();
-
-        if (!result.success || !result.user) {
-          return { name: "HT Management", email: "management@intraht.local" };
-        }
-
-        return result.user;
-      } catch {
-        return { name: "HT Management", email: "management@intraht.local" };
-      }
-    }
+    // Anmeldung erforderlich: ohne gültige Session Weiterleitung zum Login (kein Fake-Nutzer).
+    const requireAuth = () => Intraht.requireAuth();
 
     function initialsFromUser(user) {
       const name = user.name || user.email || "HT";
@@ -813,11 +794,7 @@
     }
 
     document.getElementById("logoutButton").addEventListener("click", async () => {
-      try {
-        await fetch("api/logout.php", { method: "POST" });
-      } finally {
-        window.location.href = "index.html";
-      }
+      await Intraht.logout();
     });
 
     document.getElementById("quickTaskButton").addEventListener("click", () => {
