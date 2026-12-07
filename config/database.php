@@ -8,7 +8,7 @@ function app_config(): array
         $file = __DIR__ . '/config.local.php';
         $cfg = is_file($file) ? (require $file) : [];
         $env = ['db_host' => 'INTRAHT_DB_HOST', 'db_name' => 'INTRAHT_DB_NAME', 'db_user' => 'INTRAHT_DB_USER', 'db_pass' => 'INTRAHT_DB_PASS',
-            'storage_dir' => 'INTRAHT_STORAGE_DIR', 'max_upload_mb' => 'INTRAHT_MAX_UPLOAD_MB'];
+            'storage_dir' => 'INTRAHT_STORAGE_DIR', 'max_upload_mb' => 'INTRAHT_MAX_UPLOAD_MB', 'setup_token' => 'INTRAHT_SETUP_TOKEN'];
         foreach ($env as $key => $name) {
             if (($v = getenv($name)) !== false) {
                 $cfg[$key] = $v;

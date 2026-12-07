@@ -30,6 +30,7 @@ jobs:
         image: mariadb:11
         env:
           MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: intrath
         ports:
           - 3306:3306
         options: >-
@@ -42,6 +43,7 @@ jobs:
       INTRAHT_DB_USER: root
       INTRAHT_DB_PASS: root
       INTRAHT_STORAGE_DIR: /tmp/intraht-storage
+      INTRAHT_SETUP_TOKEN: ci-setup-token-0123456789abcdef
     steps:
       - uses: actions/checkout@v4
 
@@ -57,18 +59,23 @@ jobs:
 
       - name: Datenbank einrichten und Test-Datenbank prüfen
         run: |
-          mysql --protocol=tcp -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 < database/schema.sql
+          mysql --protocol=tcp -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 intrath < database/schema.sql
           php bin/check.php
+
+      - name: Server für die Tests starten
+        run: |
+          mkdir -p "$INTRAHT_STORAGE_DIR"
+          php -S 127.0.0.1:8097 -t . tests/router.php >/tmp/server.log 2>&1 &
+          sleep 2
+
+      - name: Ersteinrichtung (einmalige Einrichtungsseite)
+        run: BASE=http://127.0.0.1:8097 php tests/setup_test.php
 
       - name: Rechte-Matrix (Dokumentenablage)
         run: php tests/dms_rights_test.php
 
       - name: Dokumentenablage über HTTP (Rechte, Upload-Angriffe, Filter, Download)
-        run: |
-          mkdir -p "$INTRAHT_STORAGE_DIR"
-          php -S 127.0.0.1:8097 -t . tests/router.php >/tmp/server.log 2>&1 &
-          sleep 2
-          BASE=http://127.0.0.1:8097 php tests/dms_http_test.php
+        run: BASE=http://127.0.0.1:8097 php tests/dms_http_test.php
 
       - name: Leistung (5.000 Dokumente)
         run: BASE=http://127.0.0.1:8097 PERF_MAX=1.5 php tests/dms_perf_test.php
@@ -143,6 +150,7 @@ jobs:
           # Nie hochladen oder auf dem Server anfassen:
           #  - config/config.local.php (liegt nur auf dem Server, Zugangsdaten!)
           #  - tools/, tests/, .github/, .git*, README.md (nur für die Entwicklung)
+          #  - einrichten.php (einmalige Ersteinrichtung, wird bewusst nur von Hand hochgeladen und danach gelöscht)
           # Es wird NICHTS auf dem Server gelöscht (kein --delete).
           DRY=""; [ "$DRY_RUN" = "true" ] && DRY="--dry-run"
           # Zugangsdaten über -u (nicht im Befehlstext), damit Sonderzeichen im Passwort nichts zerbrechen.
@@ -153,7 +161,7 @@ jobs:
             set net:max-retries 3; set net:timeout 30;
             mirror -R --verbose --parallel=4 $DRY \
               --exclude-glob .git/ --exclude-glob .git* --exclude-glob .github/ \
-              --exclude-glob tools/ --exclude-glob tests/ --exclude-glob README.md \
+              --exclude-glob tools/ --exclude-glob tests/ --exclude-glob README.md --exclude-glob einrichten.php \
               --exclude-glob config/config.local.php \
               . \"$SFTP_REMOTE_DIR\";
             bye"
