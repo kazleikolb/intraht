@@ -8,6 +8,12 @@ function schema_problems(PDO $pdo): array
         '001_login_attempts' => ['login_attempts' => ['email', 'ip', 'created_at']],
         '002_weekly_links' => ['weeklies' => ['week_start'], 'tasks' => ['source', 'weekly_id']],
         '003_accounts' => ['users' => ['password_changed_at']],
+        '004_dokumente' => [
+            'departments' => ['name', 'is_active'], 'department_members' => ['role'],
+            'categories' => ['default_confidentiality'], 'documents' => ['confidentiality', 'status', 'owner_id'],
+            'document_versions' => ['sha256', 'stored_name'], 'tags' => ['name'], 'document_tags' => ['tag_id'],
+            'document_acl' => ['level', 'expires_at'], 'document_access_log' => ['action'],
+        ],
     ];
     $s = $pdo->query('SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE()');
     $have = [];

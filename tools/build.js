@@ -16,7 +16,8 @@ const pages = [
   { name: "dashboard", config: "dashboard", content: ["dashboard.html"] },
   { name: "tasks", config: "tasks", content: ["tasks.html"] },
   { name: "weeklies", config: "weeklies", content: ["weeklies.html"] },
-  { name: "team", config: "tasks", content: ["team.html"] }
+  { name: "team", config: "tasks", content: ["team.html"] },
+  { name: "dms", config: "tasks", content: ["dokumente.html", "dokument.html", "ablage-verwalten.html", "assets/js/dms.js"] }
 ];
 
 function copy(from, to) {

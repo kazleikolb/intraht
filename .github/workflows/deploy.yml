@@ -5,6 +5,8 @@ name: Deploy auf IONOS
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,6 +25,23 @@ jobs:
   check:
     name: Prüfen
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      INTRAHT_TEST: "1"
+      INTRAHT_DB_HOST: 127.0.0.1
+      INTRAHT_DB_NAME: intrath
+      INTRAHT_DB_USER: root
+      INTRAHT_DB_PASS: root
+      INTRAHT_STORAGE_DIR: /tmp/intraht-storage
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +54,24 @@ jobs:
           fail=0
           for f in $(git ls-files '*.php'); do php -l "$f" >/dev/null || fail=1; done
           exit $fail
+
+      - name: Datenbank einrichten und Test-Datenbank prüfen
+        run: |
+          mysql --protocol=tcp -h127.0.0.1 -uroot -proot --default-character-set=utf8mb4 < database/schema.sql
+          php bin/check.php
+
+      - name: Rechte-Matrix (Dokumentenablage)
+        run: php tests/dms_rights_test.php
+
+      - name: Dokumentenablage über HTTP (Rechte, Upload-Angriffe, Filter, Download)
+        run: |
+          mkdir -p "$INTRAHT_STORAGE_DIR"
+          php -S 127.0.0.1:8097 -t . tests/router.php >/tmp/server.log 2>&1 &
+          sleep 2
+          BASE=http://127.0.0.1:8097 php tests/dms_http_test.php
+
+      - name: Leistung (5.000 Dokumente)
+        run: BASE=http://127.0.0.1:8097 PERF_MAX=1.5 php tests/dms_perf_test.php
 
       - uses: actions/setup-node@v4
         with:
@@ -56,6 +93,7 @@ jobs:
   deploy:
     name: Hochladen per SFTP
     needs: check
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment: production
     env:
@@ -104,7 +142,7 @@ jobs:
         run: |
           # Nie hochladen oder auf dem Server anfassen:
           #  - config/config.local.php (liegt nur auf dem Server, Zugangsdaten!)
-          #  - tools/, .github/, .git*, README.md (nur für die Entwicklung)
+          #  - tools/, tests/, .github/, .git*, README.md (nur für die Entwicklung)
           # Es wird NICHTS auf dem Server gelöscht (kein --delete).
           DRY=""; [ "$DRY_RUN" = "true" ] && DRY="--dry-run"
           # Zugangsdaten über -u (nicht im Befehlstext), damit Sonderzeichen im Passwort nichts zerbrechen.
@@ -115,7 +153,7 @@ jobs:
             set net:max-retries 3; set net:timeout 30;
             mirror -R --verbose --parallel=4 $DRY \
               --exclude-glob .git/ --exclude-glob .git* --exclude-glob .github/ \
-              --exclude-glob tools/ --exclude-glob README.md \
+              --exclude-glob tools/ --exclude-glob tests/ --exclude-glob README.md \
               --exclude-glob config/config.local.php \
               . \"$SFTP_REMOTE_DIR\";
             bye"

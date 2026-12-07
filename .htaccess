@@ -1,5 +1,5 @@
 Options -Indexes
-<FilesMatch "\.(sql|md)$">
+<FilesMatch "\.(sql|md|ini)$">
   Require all denied
 </FilesMatch>
 

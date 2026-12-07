@@ -3,13 +3,26 @@
 Interner Executive Hub (Aufgaben, Freigaben, Weeklies) für PHP 8 + MySQL/MariaDB, ohne Build-Schritt auf dem Server.
 
 ## Einrichten (IONOS)
-1. Dateien hochladen (der Ordner `tools/` wird nicht benötigt).
+1. Dateien hochladen (die Ordner `tools/` und `tests/` werden nicht benötigt).
 2. `config/config.example.php` nach `config/config.local.php` kopieren und ausfüllen (Datenbank, `mail_from`, `base_url`).
 3. Datenbank: **neu** → `database/schema.sql` importieren (UTF-8). **Bestehend** → fehlende Dateien aus `database/migrations/` der Reihe nach importieren (001, 002, 003).
 4. Ersten Nutzer anlegen: `php bin/create_user.php email executive Vorname Nachname`.
 5. Prüfen, ob die Datenbank aktuell ist: `php bin/check.php`, oder angemeldet als GF `api/health.php` aufrufen.
 
 Meldet die App „Datenbank nicht aktuell“, fehlt eine Migration; `health.php` nennt, welche.
+
+## Dokumentenablage
+Seiten: `dokumente.html` (Suche, Filter, Upload), `dokument.html` (Detail, Rechte, Versionen), `ablage-verwalten.html` (Bereiche, Mitglieder, Kategorien, Starterpakete, Protokoll).
+
+**Einrichten**
+1. Migration `database/migrations/004_dokumente.sql` einspielen (bei neuer Datenbank in `schema.sql` enthalten).
+2. Der Ordner `storage/` muss für PHP beschreibbar sein. Er ist per `storage/.htaccess` gesperrt, Dateien werden nur über `api/document_download.php` nach Rechteprüfung ausgeliefert. Optional in `config.local.php`: `'storage_dir' => '/pfad/ausserhalb/des/webroots'` (besser) und `'max_upload_mb' => 25`.
+3. Als GF unter „Ablage verwalten → Starterpakete“ ein Paket anwenden oder Bereiche und Kategorien selbst anlegen.
+4. Upload-Grenzen: `.user.ini` setzt 32 MB. Die tatsächlich wirksame Grenze zeigt der Upload-Dialog an (IONOS kann sie je Tarif begrenzen).
+
+**Rechte** (Details im Plan): Vertraulichkeit 1 Intern · 2 Bereich · 3 Eingeschränkt · 4 Streng vertraulich, dazu Einzelfreigaben. Die Entscheidung trifft allein `config/dms.php` (`dms_level_sql`).
+
+**Tests** (gegen eine Test-Datenbank, leeren Tabellen!): `INTRAHT_TEST=1 php tests/dms_rights_test.php`, danach mit laufendem Server `php -S 127.0.0.1:8097 -t . tests/router.php` und `INTRAHT_TEST=1 BASE=http://127.0.0.1:8097 php tests/dms_http_test.php`. In der CI laufen sie bei jedem Pull Request automatisch.
 
 ## Weiterentwickeln
 CSS/JS ändern → `cd tools && npm install && npm run build` und die geänderten Dateien **inkl. HTML** committen (siehe `tools/README.md`).

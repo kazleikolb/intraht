@@ -19,8 +19,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="assets/css/app.css?v=095bd599" />
-  <script src="assets/js/intraht.js?v=bc4b925f" defer></script>
+  <link rel="stylesheet" href="assets/css/app.css?v=9829a268" />
+  <script src="assets/js/intraht.js?v=9f6bf0e4" defer></script>
 </head>
 
 <body class="font-sans text-on-background bg-architectural min-h-screen flex flex-col">
@@ -39,7 +39,8 @@
       <ul class="list-disc pl-6 space-y-1">
         <li><strong>Kontodaten:</strong> Name, E-Mail-Adresse, Rolle, Sprache, Passwort (nur als Hash gespeichert), Zeitpunkte von Einladung, Aktivierung und letzter Anmeldung.</li>
         <li><strong>Inhalte:</strong> von Nutzern eingegebene Aufgaben, Fristen, Kommentare, Weekly-Agenden, Beschlüsse und Teilnehmerlisten.</li>
-        <li><strong>Protokolldaten:</strong> ein Aktivitätsprotokoll zu Änderungen an Aufgaben, Weeklies und Konten (wer hat wann was geändert).</li>
+        <li><strong>Dokumentenablage:</strong> hochgeladene Dateien (z. B. Briefe, Verträge) mit Angaben wie Titel, Bereich, Kategorie, Datum, Gegenpartei, Aktenzeichen, Tags und Vertraulichkeitsstufe sowie Freigaben an Personen und Bereiche. Die Dateien liegen nicht öffentlich auf dem Server und sind nur nach Berechtigungsprüfung abrufbar.</li>
+        <li><strong>Protokolldaten:</strong> ein Aktivitätsprotokoll zu Änderungen an Aufgaben, Weeklies und Konten (wer hat wann was geändert) sowie ein Zugriffsprotokoll der Dokumentenablage (wer hat welches Dokument wann angesehen, heruntergeladen, geändert oder freigegeben, einschließlich abgewiesener Zugriffe). <mark class="todo">[Aufbewahrungsdauer des Zugriffsprotokolls festlegen]</mark></li>
         <li><strong>Sicherheitsdaten:</strong> bei Anmelde- und Passwort-Zurücksetzen-Anfragen werden E-Mail-Adresse und IP-Adresse kurzzeitig gespeichert, um Missbrauch (Passwort-Raten) zu begrenzen. Diese Einträge werden nach spätestens 24 Stunden gelöscht.</li>
       </ul>
       <h2 class="text-[13px] uppercase tracking-widest font-bold pt-2">Cookies und Dritte</h2>

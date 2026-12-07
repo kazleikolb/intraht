@@ -136,3 +136,31 @@
   main .px-8 { padding-left: .75rem !important; padding-right: .75rem !important; }
   .ih-bottom-nav a { font-size: 9px; letter-spacing: .02em; }
 }
+
+/* ---- Dialoge (Dokumentenablage): am Desktop zentriert, am Handy als Bottom-Sheet ---- */
+.ih-modal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+.ih-modal.open { display: flex; }
+.ih-modal__scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); }
+.ih-modal__panel { position: relative; background: #fff; border-radius: 12px; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .28); }
+.ih-drop { border: 2px dashed #d4d4d8; border-radius: 10px; padding: 22px 16px; text-align: center; color: #71717a; cursor: pointer; transition: border-color .15s, background .15s; }
+.ih-drop.over, .ih-drop:hover { border-color: #FF6A00; background: #fff7f0; }
+.ih-bar { height: 6px; border-radius: 3px; background: #f4f4f5; overflow: hidden; }
+.ih-bar > i { display: block; height: 100%; width: 0; background: #FF6A00; transition: width .15s; }
+@media (max-width: 1023px) {
+  .ih-modal { align-items: flex-end; padding: 0; }
+  .ih-modal__panel { max-width: none; border-radius: 16px 16px 0 0; max-height: 92vh; padding-bottom: env(safe-area-inset-bottom); }
+  .dms-facets { display: none; }
+  .dms-facets.open { display: block; position: fixed; inset: 0; z-index: 75; background: #fff; overflow-y: auto; padding: 16px; padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 1024px) { .dms-filter-toggle, .dms-facets-close { display: none !important; } }
+
+/* Dokumentenablage: Touch-Ziele am Handy */
+@media (max-width: 1023px) {
+  #manageLink, #uploadBtn, #statusTabs button, #chips button, #filterToggle, #more, #saveBtn, #fileBtn, #verGo, #tabs button { min-height: 44px; }
+  [data-tag] { min-height: 32px; padding: 6px 10px; }
+  #trashBtn, #restoreBtn, #purgeBtn, #fileActions > *, #aclForm button, #depAdd button, #memAdd button, #catAdd button, #catEdit button,
+  #upForm button, #upForm .ih-drop, #docActions button { min-height: 44px; }
+  #backLink, main a[href="dokumente.html"] { display: inline-flex; align-items: center; min-height: 44px; }
+  [data-mrole], [data-acl-del], [data-cedit], [data-rename], [data-toggle], [data-mdel] { min-width: 44px; min-height: 44px; }
+}

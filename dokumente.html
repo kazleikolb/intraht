@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntraHT | Dokumente</title>
+  <style>
+    body { background-color: #f7f3f2; font-family: Inter, sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+  </style>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=ce5dfaf5" />
+  <link rel="stylesheet" href="assets/css/dms.css?v=a81d5251" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css?v=9829a268" />
+</head>
+
+<body class="text-zinc-950">
+
+<!-- ───── SIDEBAR ───── -->
+<aside class="bg-white h-screen w-64 border-r fixed left-0 top-0 z-40 border-zinc-100 flex flex-col py-4 gap-2">
+  <div class="px-6 mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-black rounded flex items-center justify-center">
+        <span class="material-symbols-outlined text-white text-lg" style="font-variation-settings:'FILL' 1;">dashboard</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold uppercase tracking-widest leading-none">IntraHT</h1>
+        <p class="text-[10px] text-zinc-400 uppercase">Executive Hub</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-3 space-y-1 text-[13px] font-medium">
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="dashboard.html">
+      <span class="material-symbols-outlined text-[18px]">dashboard_customize</span> Dashboard
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="weeklies.html">
+      <span class="material-symbols-outlined text-[18px]">event_upcoming</span> Weeklies
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="tasks.html">
+      <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span> Aufgaben
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 bg-zinc-50 text-zinc-950 border-r-2 border-brand-orange rounded-l" href="dokumente.html">
+      <span class="material-symbols-outlined text-[18px]">folder_open</span> Dokumente
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="team.html">
+      <span class="material-symbols-outlined text-[18px]">groups</span> Team
+    </a>
+  </nav>
+</aside>
+
+<header class="bg-white/80 backdrop-blur-md fixed top-0 right-0 left-64 z-30 flex items-center justify-between px-6 h-14 border-b border-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+  <div class="flex items-center gap-6">
+    <span class="text-lg font-black tracking-tighter">IntraHT</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="logoutButton" class="flex items-center justify-center w-8 h-8 rounded hover:bg-zinc-50" title="Abmelden">
+      <span class="material-symbols-outlined text-zinc-500 text-[20px]">logout</span>
+    </button>
+    <div id="userInitials" class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-bold">HT</div>
+  </div>
+</header>
+
+<main class="ml-64 min-h-screen">
+<div class="pt-20 px-8 pb-12 max-w-[1280px]">
+
+  <div class="flex items-end justify-between mb-6 gap-3 flex-wrap">
+    <div>
+      <nav class="flex items-center gap-2 mb-2 text-xs font-bold text-zinc-400 uppercase tracking-wider">
+        <span>Ablage</span><span class="material-symbols-outlined text-[12px]">chevron_right</span><span class="text-zinc-950">Dokumente</span>
+      </nav>
+      <h2 class="text-[32px] leading-10 font-bold tracking-tight">Dokumente</h2>
+      <p class="text-sm text-secondary mt-1">Briefe, Verträge und alle weiteren Unterlagen, nach Bereich und Kategorie.</p>
+    </div>
+    <div class="flex gap-2">
+      <a id="manageLink" href="ablage-verwalten.html" class="hidden items-center border border-zinc-200 bg-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50">Ablage verwalten</a>
+      <button id="uploadBtn" type="button" class="bg-brand-orange text-white px-4 py-2 rounded-lg text-sm font-semibold active:scale-95 transition-transform">+ Hochladen</button>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mb-3">
+    <div class="relative basis-full sm:basis-0 sm:flex-1 min-w-0">
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-zinc-400 text-[20px]">search</span>
+      <input id="q" type="search" autocomplete="off" placeholder="Titel, Gegenpartei, Aktenzeichen, Dateiname, Tag …" class="w-full bg-white border border-zinc-200 rounded-lg pl-10 pr-3 py-2.5 text-sm focus:ring-1 focus:ring-orange-200 focus:border-orange-300" />
+    </div>
+    <select id="sort" class="border border-zinc-200 rounded-lg text-sm bg-white focus:ring-0">
+      <option value="created_desc">Neueste zuerst</option>
+      <option value="date_desc">Dokumentdatum</option>
+      <option value="title_asc">Titel A–Z</option>
+      <option value="expires_asc">Läuft bald ab</option>
+      <option value="updated_desc">Zuletzt geändert</option>
+    </select>
+    <button id="filterToggle" type="button" class="dms-filter-toggle flex items-center gap-1 border border-zinc-200 bg-white px-3 rounded-lg text-sm font-semibold"><span class="material-symbols-outlined text-[18px]">tune</span>Filter</button>
+  </div>
+  <div id="statusTabs" class="flex flex-wrap gap-2 mb-3"></div>
+  <div id="chips" class="flex flex-wrap gap-2 mb-3"></div>
+
+  <div class="grid grid-cols-12 gap-6">
+    <aside id="facets" class="dms-facets col-span-12 lg:col-span-4 xl:col-span-3" aria-label="Filter">
+      <div class="bg-white border border-zinc-100 rounded-lg p-4 card-shadow space-y-5 text-sm">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-widest">Filter</h3>
+          <div class="flex items-center gap-2">
+            <button id="resetFilters" type="button" class="text-xs font-semibold text-brand-orange hover:underline">Zurücksetzen</button>
+            <button id="facetsClose" type="button" class="dms-facets-close w-9 h-9 flex items-center justify-center rounded hover:bg-zinc-50" aria-label="Schließen"><span class="material-symbols-outlined">close</span></button>
+          </div>
+        </div>
+        <div><h4 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-1">Bereich</h4><div id="fDept"></div></div>
+        <div><h4 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-1">Kategorie</h4><div id="fCat"></div></div>
+        <div><h4 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-1">Richtung</h4><div id="fDir"></div></div>
+        <div><h4 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-1">Vertraulichkeit</h4><div id="fConf"></div></div>
+        <div class="space-y-3">
+          <h4 class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Weitere Filter</h4>
+          <label class="block text-xs font-semibold text-zinc-600">Fristen
+            <select id="fExpires" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0">
+              <option value="">Alle</option><option value="30">läuft in 30 Tagen ab</option><option value="90">läuft in 90 Tagen ab</option><option value="expired">bereits abgelaufen</option>
+            </select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Dateityp
+            <select id="fType" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0">
+              <option value="">Alle</option><option value="pdf">PDF</option><option value="office">Office / Tabellen</option><option value="image">Bilder</option><option value="mail">E-Mail</option><option value="text">Text</option>
+            </select></label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block text-xs font-semibold text-zinc-600">Datum von<input id="fFrom" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+            <label class="block text-xs font-semibold text-zinc-600">bis<input id="fTo" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          </div>
+          <label class="block text-xs font-semibold text-zinc-600">Tag
+            <input id="fTag" list="tagList" autocomplete="off" placeholder="z. B. audit" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /><datalist id="tagList"></datalist></label>
+          <label class="flex items-center gap-2 text-sm"><input id="fMine" type="checkbox" class="rounded border-zinc-300 focus:ring-0" /> Nur meine Uploads</label>
+          <label class="flex items-center gap-2 text-sm"><input id="fShared" type="checkbox" class="rounded border-zinc-300 focus:ring-0" /> Mir freigegeben</label>
+        </div>
+      </div>
+    </aside>
+    <section class="col-span-12 lg:col-span-8 xl:col-span-9 min-w-0">
+      <div id="count" class="text-xs font-semibold text-zinc-500 mb-2" aria-live="polite"></div>
+      <div id="results" class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50"><div class="p-8 text-center text-sm text-zinc-400">Wird geladen…</div></div>
+      <div class="text-center mt-4"><button id="more" type="button" class="hidden border border-zinc-200 bg-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-zinc-50">Mehr laden</button></div>
+    </section>
+  </div>
+
+  <div id="upModal" class="ih-modal" role="dialog" aria-modal="true" aria-labelledby="upHeading">
+    <div class="ih-modal__scrim" data-close></div>
+    <div class="ih-modal__panel">
+      <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between">
+        <h3 id="upHeading" class="text-base font-bold">Dokumente hochladen</h3>
+        <button type="button" data-close class="w-9 h-9 flex items-center justify-center rounded hover:bg-zinc-50" aria-label="Schließen"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <form id="upForm" class="p-5 space-y-4">
+        <label id="drop" class="ih-drop block">
+          <span class="material-symbols-outlined text-[32px]">upload_file</span>
+          <span class="block text-sm font-semibold text-zinc-700">Dateien hierher ziehen oder tippen zum Auswählen</span>
+          <span id="limitHint" class="block text-xs mt-1"></span>
+          <input id="files" type="file" multiple class="hidden" />
+        </label>
+        <div id="fileList" class="space-y-2"></div>
+        <div id="singleTitleWrap" class="hidden"><label class="block text-xs font-semibold text-zinc-600">Titel<input id="upTitleInput" maxlength="255" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="block text-xs font-semibold text-zinc-600">Bereich *<select id="upDept" required class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Kategorie<select id="upCat" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Vertraulichkeit<select id="upConf" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Richtung<select id="upDir" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"><option value="">–</option><option value="in">Eingang</option><option value="out">Ausgang</option><option value="internal">Intern</option></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Dokumentdatum<input id="upDate" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Läuft ab am<input id="upExpires" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Gegenpartei<input id="upParty" maxlength="255" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Aktenzeichen<input id="upRef" maxlength="120" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+        </div>
+        <label class="block text-xs font-semibold text-zinc-600">Tags (mit Komma trennen)<input id="upTags" autocomplete="off" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+        <p id="upHint" class="text-xs text-zinc-500"></p>
+        <div id="upResult" class="hidden space-y-1 text-sm"></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close class="border border-zinc-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50">Schließen</button>
+          <button id="upGo" type="submit" class="bg-brand-orange text-white px-5 py-2 rounded-lg text-sm font-semibold disabled:opacity-50">Hochladen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script src="assets/js/intraht.js?v=9f6bf0e4"></script>
+<script src="assets/js/dms.js?v=33f0c69e"></script>
+<script>
+const { esc, CONF, DIRECTION } = Dms;
+let meta = null, user = null, cats = [];
+const S = { q: "", status: "", department_id: "", category_id: "", direction: "", confidentiality: "", tag: "", mine: "", shared: "",
+  date_from: "", date_to: "", expires: "", file_type: "", sort: "created_desc" };
+let offset = 0, total = 0, facets = null, items = [], loadSeq = 0;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- URL <-> Zustand ---------- */
+function readUrl() { const q = new URLSearchParams(location.search); for (const k of Object.keys(S)) if (q.has(k)) S[k] = q.get(k); }
+function writeUrl() {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(S)) if (v && !(k === "sort" && v === "created_desc")) p.set(k, v);
+  history.replaceState(null, "", p.toString() ? "?" + p : location.pathname);
+}
+function apiParams(extra) {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(S)) {
+    if (!v) continue;
+    if (k === "expires") { v === "expired" ? p.set("expired", "1") : p.set("expires_within", v); }
+    else p.set(k, v);
+  }
+  for (const [k, v] of Object.entries(extra || {})) p.set(k, v);
+  return p;
+}
+
+/* ---------- Laden ---------- */
+let timer = null;
+function schedule() { clearTimeout(timer); timer = setTimeout(() => load(true), 250); }
+async function load(reset) {
+  const seq = ++loadSeq;
+  if (reset) offset = 0;
+  writeUrl();
+  try {
+    const r = await Intraht.Api.get("api/documents.php?" + apiParams({ limit: 25, offset, facets: reset ? 1 : 0 }));
+    if (seq !== loadSeq) return;
+    total = r.total;
+    items = reset ? r.items : items.concat(r.items);
+    if (r.facets) facets = r.facets;
+    render();
+  } catch (e) {
+    $("results").innerHTML = `<div class="p-8 text-center text-sm text-red-600">${esc(e.message)}</div>`;
+  }
+}
+
+/* ---------- Anzeige ---------- */
+function rowHtml(d) {
+  const f = d.file;
+  const meta1 = [d.department_name, d.category_name].filter(Boolean).map(esc).join(" › ");
+  const meta2 = [d.document_date ? Dms.fmtDate(d.document_date) : null, d.counterparty, d.reference_no].filter(Boolean).map(esc).join(" · ");
+  const tags = (d.tags || []).slice(0, 4).map((t) => `<button type="button" data-tag="${esc(t)}" class="text-[10px] bg-zinc-100 hover:bg-zinc-200 rounded px-1.5 py-0.5 text-zinc-600">#${esc(t)}</button>`).join(" ");
+  return `
+  <div data-open="${d.id}" class="flex items-start gap-3 px-4 py-3 hover:bg-zinc-50/70 cursor-pointer">
+    <span class="material-symbols-outlined text-zinc-400 mt-0.5">${Dms.fileIcon(f && f.mime)}</span>
+    <div class="min-w-0 flex-1">
+      <a href="dokument.html?id=${d.id}" class="block font-semibold text-sm leading-snug hover:text-brand-orange break-words">${esc(d.title)}</a>
+      <p class="text-xs text-zinc-500 mt-0.5 break-words">${f ? esc(f.name) + " · " + Dms.fmtSize(f.size) : ""}</p>
+      <p class="text-xs text-zinc-500 mt-0.5 break-words">${meta1}${meta1 && meta2 ? " · " : ""}${meta2}</p>
+      <div class="flex flex-wrap items-center gap-1 mt-1.5">${tags}</div>
+    </div>
+    <div class="flex flex-col items-end gap-1 flex-shrink-0">
+      ${Dms.confPill(d.confidentiality)}
+      ${d.status === "inbox" ? Dms.pill("Eingang", "bg-blue-50 text-blue-700 border border-blue-200") : ""}
+      ${d.status === "trashed" ? Dms.pill("Papierkorb", "bg-zinc-100 text-zinc-500") : ""}
+      ${Dms.expiryPill(d.expires_at)}
+      ${d.can_download ? `<a href="api/document_download.php?id=${d.id}" class="mt-1 w-11 h-11 flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-500" title="Herunterladen" aria-label="Herunterladen"><span class="material-symbols-outlined text-[20px]">download</span></a>` : ""}
+    </div>
+  </div>`;
+}
+function render() {
+  $("count").textContent = total === 1 ? "1 Dokument" : total + " Dokumente";
+  $("results").innerHTML = items.length ? items.map(rowHtml).join("") :
+    `<div class="p-10 text-center"><span class="material-symbols-outlined text-zinc-300 text-[40px]">folder_open</span>
+     <p class="text-sm font-semibold mt-2">Keine Dokumente gefunden</p>
+     <p class="text-xs text-zinc-500 mt-1">${hasFilters() ? "Filter lockern oder zurücksetzen." : "Laden Sie das erste Dokument hoch."}</p></div>`;
+  $("more").classList.toggle("hidden", items.length >= total);
+  renderTabs(); renderFacets(); renderChips();
+}
+function hasFilters() { return Object.entries(S).some(([k, v]) => v && !["sort", "status"].includes(k)); }
+
+function renderTabs() {
+  const st = (facets && facets.status) || {};
+  const inbox = st.inbox || 0, active = st.active || 0, trashed = st.trashed || 0;
+  const tabs = [["", "Alle", inbox + active], ["inbox", "Eingang", inbox], ["active", "Abgelegt", active]];
+  if (trashed || S.status === "trashed") tabs.push(["trashed", "Papierkorb", trashed]);
+  $("statusTabs").innerHTML = tabs.map(([v, l, n]) =>
+    `<button type="button" data-status="${v}" class="px-3 py-1.5 rounded-full text-xs font-bold border ${S.status === v ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50"}">${l} <span class="${S.status === v ? "text-zinc-300" : "text-zinc-400"}">${n}</span></button>`).join("");
+}
+function facetBtn(key, val, label, count, depth) {
+  const sel = String(S[key]) === String(val);
+  return `<button type="button" data-facet="${key}" data-val="${esc(val)}" class="w-full flex items-center justify-between gap-2 text-left rounded px-2 py-1.5 ${sel ? "bg-orange-50 text-brand-orange font-semibold" : "hover:bg-zinc-50 text-zinc-700"}" style="padding-left:${8 + (depth || 0) * 14}px">
+    <span class="truncate">${esc(label)}</span><span class="text-xs ${sel ? "" : "text-zinc-400"}">${count}</span></button>`;
+}
+function renderFacets() {
+  const f = facets || { department: {}, category: {}, direction: {}, confidentiality: {} };
+  // Bereich
+  $("fDept").innerHTML = (meta.departments || []).filter((d) => f.department[d.id] || String(S.department_id) === String(d.id))
+    .map((d) => facetBtn("department_id", d.id, d.name, f.department[d.id] || 0)).join("") || '<p class="text-xs text-zinc-400 px-2">–</p>';
+  // Kategorie-Baum mit aufsummierten Zählern
+  const by = {}; cats.forEach((c) => { (by[c.parent_id || 0] = by[c.parent_id || 0] || []).push(c); });
+  const agg = {};
+  const sum = (c) => { let n = f.category[c.id] || 0; (by[c.id] || []).forEach((k) => { n += sum(k); }); agg[c.id] = n; return n; };
+  (by[0] || []).forEach(sum);
+  let html = "";
+  (function walk(pid, depth) {
+    (by[pid] || []).forEach((c) => {
+      if (agg[c.id] > 0 || String(S.category_id) === String(c.id)) { html += facetBtn("category_id", c.id, c.name, agg[c.id] || 0, depth); walk(c.id, depth + 1); }
+    });
+  })(0, 0);
+  if (f.category[""]) html += `<p class="text-xs text-zinc-400 px-2 mt-1">${f.category[""]} ohne Kategorie</p>`;
+  $("fCat").innerHTML = html || '<p class="text-xs text-zinc-400 px-2">–</p>';
+  $("fDir").innerHTML = ["in", "out", "internal"].filter((k) => f.direction[k] || S.direction === k).map((k) => facetBtn("direction", k, DIRECTION[k], f.direction[k] || 0)).join("") || '<p class="text-xs text-zinc-400 px-2">–</p>';
+  $("fConf").innerHTML = [1, 2, 3, 4].filter((k) => f.confidentiality[k] || String(S.confidentiality) === String(k)).map((k) => facetBtn("confidentiality", k, CONF[k].label, f.confidentiality[k] || 0)).join("") || '<p class="text-xs text-zinc-400 px-2">–</p>';
+}
+function renderChips() {
+  const chips = [];
+  const name = (list, id) => (list.find((x) => String(x.id) === String(id)) || {}).name || id;
+  if (S.q) chips.push(["q", "Suche: " + S.q]);
+  if (S.department_id) chips.push(["department_id", "Bereich: " + name(meta.departments, S.department_id)]);
+  if (S.category_id) chips.push(["category_id", "Kategorie: " + name(cats, S.category_id)]);
+  if (S.direction) chips.push(["direction", "Richtung: " + DIRECTION[S.direction]]);
+  if (S.confidentiality) chips.push(["confidentiality", "Stufe: " + CONF[S.confidentiality].label]);
+  if (S.tag) chips.push(["tag", "#" + S.tag]);
+  if (S.mine) chips.push(["mine", "Meine Uploads"]);
+  if (S.shared) chips.push(["shared", "Mir freigegeben"]);
+  if (S.expires) chips.push(["expires", S.expires === "expired" ? "abgelaufen" : "läuft in " + S.expires + " Tagen ab"]);
+  if (S.file_type) chips.push(["file_type", "Typ: " + S.file_type]);
+  if (S.date_from || S.date_to) chips.push(["date", "Datum " + (S.date_from || "…") + " – " + (S.date_to || "…")]);
+  $("chips").innerHTML = chips.map(([k, l]) => `<button type="button" data-clear="${k}" class="flex items-center gap-1 bg-orange-50 text-brand-orange text-xs font-semibold rounded-full pl-3 pr-2 py-1">${esc(l)}<span class="material-symbols-outlined text-[14px]">close</span></button>`).join("");
+  // Formularfelder angleichen
+  if (document.activeElement !== $("q")) $("q").value = S.q;
+  $("fExpires").value = S.expires; $("fType").value = S.file_type; $("fFrom").value = S.date_from; $("fTo").value = S.date_to;
+  if (document.activeElement !== $("fTag")) $("fTag").value = S.tag; $("fMine").checked = !!S.mine; $("fShared").checked = !!S.shared; $("sort").value = S.sort;
+}
+
+/* ---------- Ereignisse ---------- */
+$("q").addEventListener("input", (e) => { S.q = e.target.value.trim(); schedule(); });
+$("sort").addEventListener("change", (e) => { S.sort = e.target.value; load(true); });
+$("fExpires").addEventListener("change", (e) => { S.expires = e.target.value; load(true); });
+$("fType").addEventListener("change", (e) => { S.file_type = e.target.value; load(true); });
+$("fFrom").addEventListener("change", (e) => { S.date_from = e.target.value; load(true); });
+$("fTo").addEventListener("change", (e) => { S.date_to = e.target.value; load(true); });
+$("fTag").addEventListener("input", (e) => { S.tag = e.target.value.trim().toLowerCase(); schedule(); });
+$("fMine").addEventListener("change", (e) => { S.mine = e.target.checked ? "1" : ""; load(true); });
+$("fShared").addEventListener("change", (e) => { S.shared = e.target.checked ? "1" : ""; load(true); });
+$("more").addEventListener("click", () => { offset = items.length; load(false); });
+$("resetFilters").addEventListener("click", () => { for (const k of Object.keys(S)) if (!["sort"].includes(k)) S[k] = ""; load(true); });
+$("filterToggle").addEventListener("click", () => $("facets").classList.add("open"));
+$("facetsClose").addEventListener("click", () => $("facets").classList.remove("open"));
+$("statusTabs").addEventListener("click", (e) => { const b = e.target.closest("[data-status]"); if (b) { S.status = b.dataset.status; load(true); } });
+$("chips").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-clear]"); if (!b) return;
+  const k = b.dataset.clear;
+  if (k === "date") { S.date_from = ""; S.date_to = ""; } else S[k] = "";
+  load(true);
+});
+$("facets").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-facet]"); if (!b) return;
+  const k = b.dataset.facet; S[k] = String(S[k]) === b.dataset.val ? "" : b.dataset.val;
+  load(true);
+});
+$("results").addEventListener("click", (e) => {
+  const t = e.target.closest("[data-tag]");
+  if (t) { S.tag = t.dataset.tag; load(true); return; }
+  if (e.target.closest("a, button")) return;
+  const row = e.target.closest("[data-open]");
+  if (row) location.href = "dokument.html?id=" + row.dataset.open;
+});
+let tagTimer = null;
+$("fTag").addEventListener("focus", async () => {
+  clearTimeout(tagTimer);
+  try { const r = await Intraht.Api.get("api/documents.php?tags=1&q=" + encodeURIComponent($("fTag").value)); $("tagList").innerHTML = r.tags.map((t) => `<option value="${esc(t.name)}">`).join(""); } catch { /* optional */ }
+});
+
+/* ---------- Upload ---------- */
+let queue = [];
+const modal = $("upModal");
+function openModal() { modal.classList.add("open"); $("upResult").classList.add("hidden"); $("upResult").innerHTML = ""; }
+function closeModal() { modal.classList.remove("open"); }
+modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); $("facets").classList.remove("open"); } });
+
+function fillUploadForm() {
+  const deps = (meta.departments || []).filter((d) => d.upload);
+  const preferred = deps.find((d) => d.upload === "direct" && (meta.me.member || []).includes(d.id)) || deps.find((d) => d.upload === "direct") || deps[0];
+  $("upDept").innerHTML = deps.map((d) => `<option value="${d.id}" ${preferred && preferred.id === d.id ? "selected" : ""}>${esc(d.name)}${d.upload === "inbox" ? " (nur Eingang)" : ""}</option>`).join("");
+  $("upCat").innerHTML = Dms.catOptions(cats, "", { empty: "Ohne Kategorie (Eingang)" });
+  $("upConf").innerHTML = [1, 2, 3, 4].map((k) => `<option value="${k}" ${k === 2 ? "selected" : ""}>${CONF[k].label} – ${CONF[k].hint}</option>`).join("");
+  $("limitHint").textContent = `Erlaubt: PDF, Office, Bilder, Text, E-Mail. Höchstens ${Dms.fmtSize(meta.max_upload_bytes)} je Datei.`;
+  updateHint();
+}
+function updateHint() {
+  const dep = (meta.departments || []).find((d) => String(d.id) === $("upDept").value);
+  let t = "";
+  if (dep && dep.upload === "inbox") t = "In diesem Bereich dürfen Sie nur in den Eingang hochladen. Die Leitung sortiert es dann ein.";
+  else if (!$("upCat").value) t = "Ohne Kategorie landen die Dokumente im Eingang und lassen sich später einsortieren.";
+  $("upHint").textContent = t;
+}
+$("upDept").addEventListener("change", updateHint);
+$("upCat").addEventListener("change", () => {
+  const c = cats.find((x) => String(x.id) === $("upCat").value);
+  if (c) $("upConf").value = String(c.default_confidentiality);
+  updateHint();
+});
+function renderQueue() {
+  $("fileList").innerHTML = queue.map((q, i) => `
+    <div class="border border-zinc-100 rounded-lg px-3 py-2">
+      <div class="flex items-center gap-2"><span class="material-symbols-outlined text-zinc-400 text-[20px]">description</span>
+        <span class="flex-1 min-w-0 truncate text-sm">${esc(q.file.name)} <span class="text-xs text-zinc-400">${Dms.fmtSize(q.file.size)}</span></span>
+        ${q.state === "idle" ? `<button type="button" data-rm="${i}" class="w-8 h-8 rounded hover:bg-zinc-50" aria-label="Entfernen"><span class="material-symbols-outlined text-[18px]">close</span></button>` : ""}
+      </div>
+      ${q.state !== "idle" ? `<div class="ih-bar mt-2"><i style="width:${Math.round(q.progress * 100)}%"></i></div>` : ""}
+      ${q.error ? `<p class="text-xs text-red-600 mt-1">${esc(q.error)}</p>` : ""}${q.state === "done" ? '<p class="text-xs text-green-700 mt-1">Hochgeladen</p>' : ""}
+    </div>`).join("");
+  $("singleTitleWrap").classList.toggle("hidden", queue.length !== 1);
+  $("upGo").disabled = !queue.some((q) => q.state === "idle");
+}
+function addFiles(list) {
+  const allowed = new Set(meta.allowed_extensions);
+  for (const f of list) {
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    const q = { file: f, state: "idle", progress: 0, error: "" };
+    if (!allowed.has(ext)) { q.state = "error"; q.error = "Dateityp nicht erlaubt"; }
+    else if (f.size > meta.max_upload_bytes) { q.state = "error"; q.error = "Datei zu groß"; }
+    queue.push(q);
+  }
+  if (queue.length === 1 && !$("upTitleInput").value) $("upTitleInput").value = queue[0].file.name.replace(/\.[^.]+$/, "");
+  renderQueue();
+}
+$("files").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+const drop = $("drop");
+["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
+$("fileList").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (b) { queue.splice(+b.dataset.rm, 1); renderQueue(); } });
+$("uploadBtn").addEventListener("click", () => { queue = []; $("upForm").reset(); fillUploadForm(); renderQueue(); openModal(); });
+
+$("upForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("upGo").disabled = true;
+  let ok = 0, fail = 0;
+  for (const q of queue.filter((x) => x.state === "idle")) {
+    q.state = "sending"; q.progress = 0; renderQueue();
+    const fd = new FormData();
+    fd.append("file", q.file);
+    fd.append("department_id", $("upDept").value);
+    if ($("upCat").value) fd.append("category_id", $("upCat").value);
+    fd.append("confidentiality", $("upConf").value);
+    for (const [k, id] of [["direction", "upDir"], ["document_date", "upDate"], ["expires_at", "upExpires"], ["counterparty", "upParty"], ["reference_no", "upRef"]]) if ($(id).value) fd.append(k, $(id).value);
+    if (queue.length === 1 && $("upTitleInput").value.trim()) fd.append("title", $("upTitleInput").value.trim());
+    fd.append("tags", JSON.stringify($("upTags").value.split(",").map((t) => t.trim()).filter(Boolean)));
+    const r = await Dms.upload(fd, (p) => { q.progress = p; renderQueue(); });
+    if (r.ok) { q.state = "done"; q.progress = 1; ok++; } else { q.state = "error"; q.error = r.data.message || "Upload fehlgeschlagen"; fail++; }
+    renderQueue();
+  }
+  Dms.toast(fail ? `${ok} hochgeladen, ${fail} fehlgeschlagen` : (ok === 1 ? "Dokument hochgeladen" : ok + " Dokumente hochgeladen"), fail ? "error" : "ok");
+  if (ok) { await load(true); }
+  if (!fail && ok && !queue.some((q) => q.state === "error")) closeModal();
+});
+
+/* ---------- Start ---------- */
+(async function start() {
+  try {
+    const r = await Dms.init();
+    user = r.user; meta = r.meta;
+    if (meta.me.is_external) { $("uploadBtn").classList.add("hidden"); }
+    if (meta.me.is_structure_admin || (meta.me.lead || []).length) { $("manageLink").classList.remove("hidden"); $("manageLink").classList.add("flex"); }
+    cats = meta.me.is_external ? [] : (await Intraht.Api.get("api/categories.php")).categories;
+    readUrl();
+    await load(true);
+  } catch (e) {
+    $("results").innerHTML = `<div class="p-8 text-center text-sm text-red-600">${esc(e.message)}</div>`;
+  }
+})();
+</script>
+
+</body>
+</html>
