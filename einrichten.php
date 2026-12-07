@@ -23,7 +23,8 @@ function ih_page($status, $title, $body)
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Frame-Options: DENY');
-    header('Referrer-Policy: no-referrer');
+    // same-origin statt no-referrer: Bei no-referrer sendet der Browser bei Formularen "Origin: null", das der CSRF-Schutz ablehnt.
+    header('Referrer-Policy: same-origin');
     echo '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex"><title>IntraHT | ' . ih_e($title) . '</title><style>'
         . 'body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f7f3f2;color:#1c1b1b;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px;box-sizing:border-box}'

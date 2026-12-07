@@ -78,8 +78,16 @@ $pdo->exec('DELETE FROM login_attempts');
 check('Fremde Origin abgelehnt (403)', $c === 403, "Status $c");
 check('Kein Benutzer nach fremder Origin', (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0);
 
-// ---- Erfolg
-[$c, $b] = http('POST', '/einrichten.php', $good);
+// ---- Origin wie im Browser: die eigene Origin muss funktionieren, "null" (z. B. bei no-referrer) wird abgelehnt
+[$c] = http('POST', '/einrichten.php', $good, ['Origin: null']);
+check('Origin "null" abgelehnt (403)', $c === 403, "Status $c");
+[$c, $b] = http('GET', '/einrichten.php');
+$hdr = get_headers($BASE . '/einrichten.php', true);
+check('Antwort sendet Referrer-Policy same-origin', isset($hdr['Referrer-Policy']) && $hdr['Referrer-Policy'] === 'same-origin', json_encode($hdr['Referrer-Policy'] ?? null));
+check('Kein Benutzer nach Origin "null"', (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0);
+
+// ---- Erfolg (mit der eigenen Origin, wie ein Browser sie sendet)
+[$c, $b] = http('POST', '/einrichten.php', $good, ['Origin: ' . $BASE]);
 check('Einrichtung erfolgreich (200)', $c === 200 && str_contains($b, 'erste Benutzer wurde angelegt') && str_contains($b, 'löschen'), "Status $c");
 $u = $pdo->query("SELECT u.*, r.name AS role FROM users u JOIN roles r ON r.id = u.role_id")->fetch();
 check('Genau ein Benutzer mit Rolle Geschäftsführung', $u && (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() === 1 && $u['role'] === 'executive');
