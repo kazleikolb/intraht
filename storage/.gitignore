@@ -1,0 +1,4 @@
+# Dokumentenspeicher: Inhalt wird nie eingecheckt
+*
+!.gitignore
+!.htaccess

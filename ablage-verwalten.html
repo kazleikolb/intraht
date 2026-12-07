@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntraHT | Ablage verwalten</title>
+  <style>
+    body { background-color: #f7f3f2; font-family: Inter, sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+  </style>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=ce5dfaf5" />
+  <link rel="stylesheet" href="assets/css/dms.css?v=a81d5251" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css?v=9829a268" />
+</head>
+
+<body class="text-zinc-950">
+
+<!-- ───── SIDEBAR ───── -->
+<aside class="bg-white h-screen w-64 border-r fixed left-0 top-0 z-40 border-zinc-100 flex flex-col py-4 gap-2">
+  <div class="px-6 mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-black rounded flex items-center justify-center">
+        <span class="material-symbols-outlined text-white text-lg" style="font-variation-settings:'FILL' 1;">dashboard</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold uppercase tracking-widest leading-none">IntraHT</h1>
+        <p class="text-[10px] text-zinc-400 uppercase">Executive Hub</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-3 space-y-1 text-[13px] font-medium">
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="dashboard.html">
+      <span class="material-symbols-outlined text-[18px]">dashboard_customize</span> Dashboard
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="weeklies.html">
+      <span class="material-symbols-outlined text-[18px]">event_upcoming</span> Weeklies
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="tasks.html">
+      <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span> Aufgaben
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 bg-zinc-50 text-zinc-950 border-r-2 border-brand-orange rounded-l" href="dokumente.html">
+      <span class="material-symbols-outlined text-[18px]">folder_open</span> Dokumente
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="team.html">
+      <span class="material-symbols-outlined text-[18px]">groups</span> Team
+    </a>
+  </nav>
+</aside>
+
+<header class="bg-white/80 backdrop-blur-md fixed top-0 right-0 left-64 z-30 flex items-center justify-between px-6 h-14 border-b border-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+  <div class="flex items-center gap-6">
+    <span class="text-lg font-black tracking-tighter">IntraHT</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="logoutButton" class="flex items-center justify-center w-8 h-8 rounded hover:bg-zinc-50" title="Abmelden">
+      <span class="material-symbols-outlined text-zinc-500 text-[20px]">logout</span>
+    </button>
+    <div id="userInitials" class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-bold">HT</div>
+  </div>
+</header>
+
+<main class="ml-64 min-h-screen">
+<div class="pt-20 px-8 pb-12 max-w-[1180px]">
+
+  <div class="mb-6">
+    <a href="dokumente.html" class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Dokumente</a>
+    <h2 class="text-[28px] leading-9 font-bold tracking-tight mt-2">Ablage verwalten</h2>
+    <p class="text-sm text-secondary mt-1">Bereiche, Mitglieder, Kategorien und das Protokoll.</p>
+  </div>
+  <div id="tabs" class="flex flex-wrap gap-2 mb-5"></div>
+  <div id="notice" class="hidden mb-4 text-sm border px-4 py-3 rounded-lg" role="alert"></div>
+
+  <!-- Bereiche -->
+  <section id="tab-dept" class="hidden">
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12 lg:col-span-7 space-y-3 min-w-0">
+        <form id="depAdd" class="hidden bg-white border border-zinc-100 rounded-lg card-shadow p-4 flex flex-wrap gap-2 items-end">
+          <label class="flex-1 min-w-[160px] block text-xs font-semibold text-zinc-600">Neuer Bereich<input id="depName" maxlength="120" required class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="flex-[2] min-w-[200px] block text-xs font-semibold text-zinc-600">Beschreibung (optional)<input id="depDesc" maxlength="500" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <button class="bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold">Anlegen</button>
+        </form>
+        <div id="depList" class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50"></div>
+      </div>
+      <div class="col-span-12 lg:col-span-5 min-w-0">
+        <div id="memPanel" class="bg-white border border-zinc-100 rounded-lg card-shadow">
+          <div class="px-5 py-4 border-b border-zinc-100"><h3 id="memTitle" class="text-xs font-bold uppercase tracking-widest">Mitglieder</h3><p class="text-xs text-zinc-500 mt-1">Wählen Sie links einen Bereich.</p></div>
+          <div id="memList" class="divide-y divide-zinc-50"></div>
+          <form id="memAdd" class="hidden p-4 border-t border-zinc-100 flex flex-wrap gap-2 items-end">
+            <label class="flex-1 min-w-[140px] block text-xs font-semibold text-zinc-600">Person<select id="memUser" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+            <label class="block text-xs font-semibold text-zinc-600">Rolle<select id="memRole" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"><option value="member">Mitglied</option><option value="lead">Leitung</option></select></label>
+            <button class="bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold">Hinzufügen</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kategorien -->
+  <section id="tab-cat" class="hidden space-y-4">
+    <form id="catAdd" class="bg-white border border-zinc-100 rounded-lg card-shadow p-4 grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+      <label class="col-span-2 md:col-span-3 block text-xs font-semibold text-zinc-600">Neue Kategorie<input id="catName" maxlength="120" required class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+      <label class="col-span-2 md:col-span-3 block text-xs font-semibold text-zinc-600">Unter<select id="catParent" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+      <label class="col-span-1 md:col-span-2 block text-xs font-semibold text-zinc-600">Gilt für<select id="catDept" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+      <label class="col-span-1 md:col-span-2 block text-xs font-semibold text-zinc-600">Standardstufe<select id="catConf" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+      <button class="col-span-2 md:col-span-2 bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold">Anlegen</button>
+    </form>
+    <div id="catList" class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50"></div>
+  </section>
+
+  <!-- Starterpakete -->
+  <section id="tab-preset" class="hidden space-y-4">
+    <div id="storageWarn" class="hidden text-sm border border-red-200 bg-red-50 text-red-700 px-4 py-3 rounded-lg"></div>
+    <p class="text-sm text-zinc-600 max-w-2xl">Ein Starterpaket legt fehlende Bereiche und Kategorien an. Vorhandenes wird nicht verändert oder doppelt angelegt. Danach lässt sich alles anpassen.</p>
+    <div id="presetList" class="grid gap-4 md:grid-cols-3"></div>
+  </section>
+
+  <!-- Protokoll -->
+  <section id="tab-log" class="hidden space-y-3">
+    <div class="flex gap-2 items-center">
+      <select id="logAction" class="border border-zinc-200 rounded-lg text-sm bg-white focus:ring-0"><option value="">Alle Aktionen</option></select>
+      <span id="logScope" class="text-xs text-zinc-500"></span>
+    </div>
+    <div id="logList" class="bg-white border border-zinc-100 rounded-lg card-shadow divide-y divide-zinc-50"></div>
+    <div class="text-center"><button id="logMore" class="hidden border border-zinc-200 bg-white px-5 py-2.5 rounded-lg text-sm font-semibold hover:bg-zinc-50">Mehr laden</button></div>
+  </section>
+
+  <!-- Kategorie bearbeiten -->
+  <div id="catModal" class="ih-modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="ih-modal__scrim" data-close></div>
+    <div class="ih-modal__panel" style="max-width:480px">
+      <form id="catEdit" class="p-5 space-y-4">
+        <h3 id="catModalTitle" class="text-base font-bold">Kategorie bearbeiten</h3>
+        <label class="block text-xs font-semibold text-zinc-600">Name<input id="ceName" maxlength="120" required class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+        <label class="block text-xs font-semibold text-zinc-600">Standard-Vertraulichkeit<select id="ceConf" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+        <label class="flex items-center gap-2 text-sm"><input id="ceActive" type="checkbox" class="rounded border-zinc-300 focus:ring-0" /> Aktiv (inaktive Kategorien erscheinen nicht in der Auswahl)</label>
+        <div class="flex justify-end gap-2"><button type="button" data-close class="border border-zinc-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50">Abbrechen</button><button class="bg-brand-orange text-white px-5 py-2 rounded-lg text-sm font-semibold">Speichern</button></div>
+      </form>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script src="assets/js/intraht.js?v=9f6bf0e4"></script>
+<script src="assets/js/dms.js?v=33f0c69e"></script>
+<script>
+const { esc, CONF } = Dms;
+const $ = (id) => document.getElementById(id);
+let meta = null, deps = [], cats = [], users = [], isAdmin = false, curDept = 0, curTab = "dept", logOffset = 0, editCat = null;
+
+function notice(msg, kind) {
+  const n = $("notice");
+  n.textContent = msg; n.classList.remove("hidden");
+  n.className = "mb-4 text-sm border px-4 py-3 rounded-lg " + (kind === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-green-200 bg-green-50 text-green-700");
+  clearTimeout(n._t); if (kind !== "error") n._t = setTimeout(() => n.classList.add("hidden"), 3000);
+}
+const run = async (fn) => { try { await fn(); } catch (e) { notice(e.message, "error"); } };
+const confOpts = (sel) => [1, 2, 3, 4].map((k) => `<option value="${k}" ${sel === k ? "selected" : ""}>${CONF[k].label}</option>`).join("");
+
+/* ---------- Tabs ---------- */
+function showTab(t) {
+  curTab = t;
+  for (const k of ["dept", "cat", "preset", "log"]) $("tab-" + k).classList.toggle("hidden", k !== t);
+  $("tabs").querySelectorAll("button").forEach((b) => {
+    const on = b.dataset.tab === t;
+    b.className = "px-4 py-2 rounded-full text-sm font-semibold border " + (on ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-50");
+  });
+  if (t === "log") loadLog(true);
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) showTab(b.dataset.tab); });
+
+/* ---------- Bereiche ---------- */
+async function loadDepts() { deps = (await Intraht.Api.get("api/departments.php")).departments; renderDepts(); }
+function renderDepts() {
+  $("depList").innerHTML = deps.map((d) => `
+    <div class="px-4 py-3 flex items-center justify-between gap-3 ${curDept === d.id ? "bg-orange-50/60" : ""}">
+      <button type="button" data-dep="${d.id}" class="text-left min-w-0 flex-1">
+        <p class="text-sm font-semibold truncate">${esc(d.name)} ${d.is_active ? "" : Dms.pill("inaktiv", "bg-zinc-100 text-zinc-500")}${d.my_role === "lead" ? " " + Dms.pill("Sie leiten", "bg-orange-50 text-orange-700") : ""}</p>
+        <p class="text-xs text-zinc-500">${d.member_count} Mitglieder · ${d.document_count} Dokumente${d.description ? " · " + esc(d.description) : ""}</p>
+      </button>
+      ${isAdmin ? `<div class="flex gap-1 flex-shrink-0">
+        <button type="button" data-rename="${d.id}" class="w-10 h-10 rounded hover:bg-zinc-100" aria-label="Umbenennen"><span class="material-symbols-outlined text-[20px] text-zinc-500">edit</span></button>
+        <button type="button" data-toggle="${d.id}" class="w-10 h-10 rounded hover:bg-zinc-100" aria-label="${d.is_active ? "Deaktivieren" : "Aktivieren"}"><span class="material-symbols-outlined text-[20px] text-zinc-500">${d.is_active ? "visibility_off" : "visibility"}</span></button></div>` : ""}
+    </div>`).join("") || '<p class="p-6 text-sm text-zinc-400 text-center">Noch keine Bereiche. Legen Sie einen an oder wenden Sie ein Starterpaket an.</p>';
+}
+$("depAdd").addEventListener("submit", (e) => { e.preventDefault(); run(async () => {
+  const r = await Intraht.Api.post("api/departments.php", { name: $("depName").value, description: $("depDesc").value });
+  deps = r.departments; $("depName").value = ""; $("depDesc").value = ""; renderDepts(); fillCatForm(); notice("Bereich angelegt.", "ok"); }); });
+$("depList").addEventListener("click", (e) => { run(async () => {
+  const sel = e.target.closest("[data-dep]"), ren = e.target.closest("[data-rename]"), tog = e.target.closest("[data-toggle]");
+  if (sel) { curDept = Number(sel.dataset.dep); renderDepts(); await loadMembers(); }
+  if (ren) { const d = deps.find((x) => x.id === Number(ren.dataset.rename)); const n = prompt("Neuer Name für den Bereich:", d.name); if (n && n.trim() && n !== d.name) { deps = (await Intraht.Api.put("api/departments.php?id=" + d.id, { name: n.trim() })).departments; renderDepts(); notice("Umbenannt.", "ok"); } }
+  if (tog) { const d = deps.find((x) => x.id === Number(tog.dataset.toggle)); if (d.is_active && !confirm("Bereich deaktivieren? Die Dokumente bleiben erhalten, es kann aber nichts mehr hochgeladen werden.")) return; deps = (await Intraht.Api.put("api/departments.php?id=" + d.id, { is_active: !d.is_active })).departments; renderDepts(); } }); });
+
+async function loadMembers() {
+  const d = deps.find((x) => x.id === curDept); if (!d) return;
+  $("memTitle").textContent = "Mitglieder: " + d.name;
+  const r = await Intraht.Api.get("api/departments.php?id=" + d.id + "&members=1");
+  renderMembers(r.members, d);
+}
+function renderMembers(list, d) {
+  $("memList").innerHTML = list.map((m) => `
+    <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(m.name)}</p><p class="text-xs text-zinc-500 truncate">${esc(m.email)}</p></div>
+      ${d.can_manage ? `<div class="flex items-center gap-1 flex-shrink-0">
+        <select data-mrole="${m.id}" class="text-xs border-zinc-200 rounded focus:ring-0"><option value="member" ${m.role === "member" ? "selected" : ""}>Mitglied</option><option value="lead" ${m.role === "lead" ? "selected" : ""}>Leitung</option></select>
+        <button type="button" data-mdel="${m.id}" class="w-10 h-10 rounded hover:bg-zinc-100" aria-label="Entfernen"><span class="material-symbols-outlined text-[20px] text-zinc-500">person_remove</span></button></div>`
+        : Dms.pill(m.role === "lead" ? "Leitung" : "Mitglied", "bg-zinc-100 text-zinc-600")}
+    </div>`).join("") || '<p class="p-5 text-sm text-zinc-400">Noch keine Mitglieder.</p>';
+  $("memAdd").classList.toggle("hidden", !d.can_manage);
+  const have = new Set(list.map((m) => m.id));
+  $("memUser").innerHTML = users.filter((u) => !have.has(u.id)).map((u) => `<option value="${u.id}">${esc(u.name)}</option>`).join("");
+}
+$("memAdd").addEventListener("submit", (e) => { e.preventDefault(); run(async () => {
+  const r = await Intraht.Api.post("api/departments.php?id=" + curDept + "&action=member", { user_id: Number($("memUser").value), role: $("memRole").value });
+  renderMembers(r.members, deps.find((x) => x.id === curDept)); await loadDepts(); notice("Hinzugefügt.", "ok"); }); });
+$("memList").addEventListener("change", (e) => { const s = e.target.closest("[data-mrole]"); if (s) run(async () => {
+  const r = await Intraht.Api.post("api/departments.php?id=" + curDept + "&action=member", { user_id: Number(s.dataset.mrole), role: s.value });
+  renderMembers(r.members, deps.find((x) => x.id === curDept)); notice("Rolle geändert.", "ok"); }); });
+$("memList").addEventListener("click", (e) => { const b = e.target.closest("[data-mdel]"); if (b) run(async () => {
+  if (!confirm("Person aus dem Bereich entfernen?")) return;
+  const r = await Intraht.Api.del("api/departments.php?id=" + curDept + "&member=" + b.dataset.mdel);
+  renderMembers(r.members, deps.find((x) => x.id === curDept)); await loadDepts(); }); });
+
+/* ---------- Kategorien ---------- */
+async function loadCats() { cats = (await Intraht.Api.get("api/categories.php" + (isAdmin ? "?all=1" : ""))).categories; renderCats(); fillCatForm(); }
+function fillCatForm() {
+  $("catParent").innerHTML = Dms.catOptions(cats.filter((c) => c.is_active), "", { empty: "Oberste Ebene" });
+  const led = isAdmin ? deps : deps.filter((d) => d.my_role === "lead");
+  $("catDept").innerHTML = (isAdmin ? '<option value="">Alle Bereiche</option>' : "") + led.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+  $("catConf").innerHTML = confOpts(2);
+}
+function renderCats() {
+  const by = {}; cats.forEach((c) => { (by[c.parent_id || 0] = by[c.parent_id || 0] || []).push(c); });
+  let html = "";
+  const myLead = new Set(deps.filter((d) => d.my_role === "lead").map((d) => d.id));
+  (function walk(pid, depth) {
+    (by[pid] || []).forEach((c) => {
+      const can = isAdmin || (c.department_id && myLead.has(c.department_id));
+      const dep = c.department_id ? (deps.find((d) => d.id === c.department_id) || {}).name : null;
+      html += `<div class="px-4 py-2.5 flex items-center justify-between gap-2 ${c.is_active ? "" : "opacity-50"}" style="padding-left:${16 + depth * 22}px">
+        <div class="min-w-0"><p class="text-sm font-semibold truncate">${depth ? "› " : ""}${esc(c.name)} ${Dms.confPill(c.default_confidentiality)} ${dep ? Dms.pill(dep, "bg-zinc-100 text-zinc-600") : ""}${c.is_active ? "" : " " + Dms.pill("inaktiv", "bg-zinc-100 text-zinc-500")}</p></div>
+        ${can ? `<button type="button" data-cedit="${c.id}" class="w-10 h-10 rounded hover:bg-zinc-100 flex-shrink-0" aria-label="Bearbeiten"><span class="material-symbols-outlined text-[20px] text-zinc-500">edit</span></button>` : ""}</div>`;
+      walk(c.id, depth + 1);
+    });
+  })(0, 0);
+  $("catList").innerHTML = html || '<p class="p-6 text-sm text-zinc-400 text-center">Noch keine Kategorien. Wenden Sie ein Starterpaket an oder legen Sie oben eine an.</p>';
+}
+$("catAdd").addEventListener("submit", (e) => { e.preventDefault(); run(async () => {
+  const body = { name: $("catName").value, parent_id: $("catParent").value ? Number($("catParent").value) : null, department_id: $("catDept").value ? Number($("catDept").value) : null, default_confidentiality: Number($("catConf").value) };
+  cats = (await Intraht.Api.post("api/categories.php", body)).categories; $("catName").value = ""; renderCats(); fillCatForm(); notice("Kategorie angelegt.", "ok"); }); });
+$("catList").addEventListener("click", (e) => { const b = e.target.closest("[data-cedit]"); if (!b) return;
+  editCat = cats.find((c) => c.id === Number(b.dataset.cedit));
+  $("ceName").value = editCat.name; $("ceConf").innerHTML = confOpts(editCat.default_confidentiality); $("ceActive").checked = editCat.is_active; $("catModal").classList.add("open"); });
+$("catModal").addEventListener("click", (e) => { if (e.target.closest("[data-close]")) $("catModal").classList.remove("open"); });
+$("catEdit").addEventListener("submit", (e) => { e.preventDefault(); run(async () => {
+  cats = (await Intraht.Api.put("api/categories.php?id=" + editCat.id, { name: $("ceName").value, default_confidentiality: Number($("ceConf").value), is_active: $("ceActive").checked })).categories;
+  $("catModal").classList.remove("open"); renderCats(); fillCatForm(); notice("Gespeichert.", "ok"); }); });
+
+/* ---------- Starterpakete ---------- */
+function renderPresets() {
+  if (meta.storage && !meta.storage.writable) { $("storageWarn").classList.remove("hidden"); $("storageWarn").textContent = "Der Dokumentenspeicher ist nicht beschreibbar. Bitte den Ordner „storage“ auf dem Server prüfen (Schreibrechte), sonst funktionieren Uploads nicht."; }
+  $("presetList").innerHTML = (meta.presets || []).map((p) => `
+    <div class="bg-white border border-zinc-100 rounded-lg card-shadow p-5 flex flex-col">
+      <h3 class="text-base font-bold">${esc(p.label)}</h3>
+      <p class="text-xs text-zinc-500 mt-1">${p.departments.length} Bereiche · ${p.categories} Kategorien</p>
+      <div class="flex flex-wrap gap-1 mt-3 flex-1">${p.departments.map((d) => `<span class="text-[11px] bg-zinc-100 rounded px-2 py-0.5">${esc(d)}</span>`).join("") || '<span class="text-xs text-zinc-400">Nichts vorgegeben</span>'}</div>
+      ${p.key === "leer" ? "" : `<button type="button" data-preset="${p.key}" class="mt-4 bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold">Anwenden</button>`}
+    </div>`).join("");
+}
+$("presetList").addEventListener("click", (e) => { const b = e.target.closest("[data-preset]"); if (b) run(async () => {
+  if (!confirm("Starterpaket anwenden? Fehlende Bereiche und Kategorien werden angelegt.")) return;
+  const r = await Intraht.Api.post("api/dms.php", { action: "apply_preset", key: b.dataset.preset });
+  await Promise.all([loadDepts(), loadCats()]); notice(`Angelegt: ${r.departments} Bereiche, ${r.categories} Kategorien.`, "ok"); }); });
+
+/* ---------- Protokoll ---------- */
+async function loadLog(reset) {
+  if (reset) { logOffset = 0; $("logList").innerHTML = ""; }
+  const a = $("logAction").value;
+  const r = await Intraht.Api.get("api/document_log.php?limit=50&offset=" + logOffset + (a ? "&action=" + a : ""));
+  $("logList").insertAdjacentHTML("beforeend", r.log.map((l) => `
+    <div class="px-4 py-2.5 flex items-start justify-between gap-3">
+      <div class="min-w-0"><p class="text-sm"><span class="font-semibold">${esc(l.user_name || "–")}</span> <span class="${l.action === "denied" ? "text-red-600 font-semibold" : "text-zinc-600"}">${esc(Dms.ACTIONS[l.action] || l.action)}</span>
+        ${l.document_title ? `<a class="hover:text-brand-orange" href="dokument.html?id=${l.document_id}">${esc(l.document_title)}</a>` : ""}</p>
+        ${l.detail ? `<p class="text-xs text-zinc-400 break-words">${esc(l.detail)}</p>` : ""}</div>
+      <span class="text-xs text-zinc-400 flex-shrink-0">${Dms.fmtDateTime(l.created_at)}</span></div>`).join(""));
+  logOffset += r.log.length;
+  $("logMore").classList.toggle("hidden", r.log.length < 50);
+  if (!$("logList").children.length) $("logList").innerHTML = '<p class="p-6 text-sm text-zinc-400 text-center">Keine Einträge.</p>';
+}
+$("logAction").addEventListener("change", () => run(() => loadLog(true)));
+$("logMore").addEventListener("click", () => run(() => loadLog(false)));
+
+/* ---------- Start ---------- */
+(async function start() {
+  try {
+    const r = await Dms.init();
+    meta = r.meta;
+    isAdmin = meta.me.is_structure_admin;
+    if (!isAdmin && !(meta.me.lead || []).length) { location.href = "dokumente.html"; return; }
+    users = (await Intraht.Api.get("api/users.php")).users;
+    const tabs = [["dept", "Bereiche"], ["cat", "Kategorien"], ...(isAdmin ? [["preset", "Starterpakete"]] : []), ["log", "Protokoll"]];
+    $("tabs").innerHTML = tabs.map(([k, l]) => `<button type="button" data-tab="${k}">${l}</button>`).join("");
+    $("depAdd").classList.toggle("hidden", !isAdmin);
+    $("logAction").innerHTML = '<option value="">Alle Aktionen</option>' + Object.entries(Dms.ACTIONS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+    $("logScope").textContent = meta.me.is_exec ? "Alle Aktionen in der Ablage" : (meta.me.lead.length ? "Dokumente Ihrer Bereiche und Ihre eigenen Aktionen" : "Nur verweigerte Zugriffe, ohne Inhalte");
+    renderPresets();
+    await loadDepts(); await loadCats();
+    showTab("dept");
+  } catch (e) { notice(e.message, "error"); }
+})();
+</script>
+
+</body>
+</html>

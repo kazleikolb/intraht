@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html class="light" lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IntraHT | Dokument</title>
+  <style>
+    body { background-color: #f7f3f2; font-family: Inter, sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .card-shadow { box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+  </style>
+  <link rel="stylesheet" href="assets/css/fonts.css?v=ce5dfaf5" />
+  <link rel="stylesheet" href="assets/css/dms.css?v=a81d5251" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="IntraHT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="assets/css/app.css?v=9829a268" />
+</head>
+
+<body class="text-zinc-950">
+
+<!-- ───── SIDEBAR ───── -->
+<aside class="bg-white h-screen w-64 border-r fixed left-0 top-0 z-40 border-zinc-100 flex flex-col py-4 gap-2">
+  <div class="px-6 mb-8">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-black rounded flex items-center justify-center">
+        <span class="material-symbols-outlined text-white text-lg" style="font-variation-settings:'FILL' 1;">dashboard</span>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold uppercase tracking-widest leading-none">IntraHT</h1>
+        <p class="text-[10px] text-zinc-400 uppercase">Executive Hub</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="flex-1 px-3 space-y-1 text-[13px] font-medium">
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="dashboard.html">
+      <span class="material-symbols-outlined text-[18px]">dashboard_customize</span> Dashboard
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="weeklies.html">
+      <span class="material-symbols-outlined text-[18px]">event_upcoming</span> Weeklies
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="tasks.html">
+      <span class="material-symbols-outlined text-[18px]">assignment_turned_in</span> Aufgaben
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 bg-zinc-50 text-zinc-950 border-r-2 border-brand-orange rounded-l" href="dokumente.html">
+      <span class="material-symbols-outlined text-[18px]">folder_open</span> Dokumente
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 rounded" href="team.html">
+      <span class="material-symbols-outlined text-[18px]">groups</span> Team
+    </a>
+  </nav>
+</aside>
+
+<header class="bg-white/80 backdrop-blur-md fixed top-0 right-0 left-64 z-30 flex items-center justify-between px-6 h-14 border-b border-zinc-100 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+  <div class="flex items-center gap-6">
+    <span class="text-lg font-black tracking-tighter">IntraHT</span>
+  </div>
+  <div class="flex items-center gap-3">
+    <button id="logoutButton" class="flex items-center justify-center w-8 h-8 rounded hover:bg-zinc-50" title="Abmelden">
+      <span class="material-symbols-outlined text-zinc-500 text-[20px]">logout</span>
+    </button>
+    <div id="userInitials" class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-[11px] font-bold">HT</div>
+  </div>
+</header>
+
+<main class="ml-64 min-h-screen">
+<div class="pt-20 px-8 pb-12 max-w-[1180px]">
+
+  <div class="mb-6">
+    <a href="dokumente.html" id="backLink" class="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-zinc-900"><span class="material-symbols-outlined text-[16px]">arrow_back</span>Alle Dokumente</a>
+    <div class="flex flex-wrap items-start justify-between gap-3 mt-2">
+      <div class="min-w-0"><h2 id="docTitle" class="text-[28px] leading-9 font-bold tracking-tight break-words">Wird geladen…</h2><div id="docBadges" class="flex flex-wrap gap-2 mt-2"></div></div>
+      <div id="docActions" class="flex flex-wrap gap-2"></div>
+    </div>
+  </div>
+  <div id="notice" class="hidden mb-4 text-sm border px-4 py-3 rounded-lg" role="alert"></div>
+
+  <div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12 lg:col-span-8 space-y-6 min-w-0">
+      <section class="bg-white border border-zinc-100 rounded-lg card-shadow">
+        <div class="px-5 py-4 border-b border-zinc-100 flex items-center justify-between"><h3 class="text-xs font-bold uppercase tracking-widest">Angaben</h3><span id="levelInfo" class="text-xs text-zinc-400"></span></div>
+        <form id="metaForm" class="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="md:col-span-2 block text-xs font-semibold text-zinc-600">Titel<input id="fTitle" maxlength="255" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Bereich<select id="fDept" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Kategorie<select id="fCat" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Vertraulichkeit<select id="fConf" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Richtung<select id="fDir" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"><option value="">–</option><option value="in">Eingang</option><option value="out">Ausgang</option><option value="internal">Intern</option></select></label>
+          <label class="block text-xs font-semibold text-zinc-600">Dokumentdatum<input id="fDate" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Läuft ab am<input id="fExpires" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Gegenpartei<input id="fParty" maxlength="255" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="block text-xs font-semibold text-zinc-600">Aktenzeichen<input id="fRef" maxlength="120" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="md:col-span-2 block text-xs font-semibold text-zinc-600">Tags (mit Komma trennen)<input id="fTags" autocomplete="off" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+          <label class="md:col-span-2 block text-xs font-semibold text-zinc-600">Beschreibung<textarea id="fDesc" rows="3" maxlength="5000" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></textarea></label>
+          <div class="md:col-span-2 flex flex-wrap items-center gap-2" id="formActions">
+            <button id="saveBtn" type="submit" class="bg-brand-orange text-white px-5 py-2 rounded-lg text-sm font-semibold">Speichern</button>
+            <button id="fileBtn" type="button" class="hidden bg-black text-white px-5 py-2 rounded-lg text-sm font-semibold">Ablegen (Eingang verlassen)</button>
+            <span id="saveHint" class="text-xs text-zinc-400"></span>
+          </div>
+        </form>
+      </section>
+
+      <section id="aclCard" class="hidden bg-white border border-zinc-100 rounded-lg card-shadow">
+        <div class="px-5 py-4 border-b border-zinc-100"><h3 class="text-xs font-bold uppercase tracking-widest">Zugriff und Freigaben</h3><p id="aclBase" class="text-xs text-zinc-500 mt-1"></p></div>
+        <div class="p-5 space-y-4">
+          <div id="aclList" class="divide-y divide-zinc-50"></div>
+          <form id="aclForm" class="grid grid-cols-2 md:grid-cols-12 gap-2 items-end">
+            <label class="col-span-1 md:col-span-2 block text-xs font-semibold text-zinc-600">Für<select id="aclType" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"><option value="user">Person</option><option value="department">Bereich</option></select></label>
+            <label class="col-span-1 md:col-span-4 block text-xs font-semibold text-zinc-600">Wer<select id="aclWho" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"></select></label>
+            <label class="col-span-1 md:col-span-2 block text-xs font-semibold text-zinc-600">Darf<select id="aclLevel" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0"><option value="1">Ansehen</option><option value="2" selected>Herunterladen</option><option value="3">Bearbeiten</option><option value="4">Verwalten</option></select></label>
+            <label class="col-span-1 md:col-span-2 block text-xs font-semibold text-zinc-600">Bis<input id="aclUntil" type="date" class="mt-1 w-full border-zinc-200 rounded text-sm focus:ring-0" /></label>
+            <button type="submit" class="col-span-2 md:col-span-2 bg-black text-white px-3 py-2 rounded-lg text-sm font-semibold">Freigeben</button>
+          </form>
+          <p id="aclHint" class="text-xs text-zinc-500">Für externe Personen ist ein Ablaufdatum Pflicht (höchstens 90 Tage), sie können höchstens herunterladen.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-span-12 lg:col-span-4 space-y-6 min-w-0">
+      <section class="bg-white border border-zinc-100 rounded-lg card-shadow">
+        <div class="px-5 py-4 border-b border-zinc-100"><h3 class="text-xs font-bold uppercase tracking-widest">Datei</h3></div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-start gap-3"><span id="fileIcon" class="material-symbols-outlined text-zinc-400 text-[32px]">description</span>
+            <div class="min-w-0"><p id="fileName" class="text-sm font-semibold break-words"></p><p id="fileMeta" class="text-xs text-zinc-500 mt-0.5"></p></div></div>
+          <div id="fileActions" class="flex flex-wrap gap-2"></div>
+          <div id="uploadVersion" class="hidden">
+            <label class="block text-xs font-semibold text-zinc-600">Neue Version hochladen
+              <input id="verFile" type="file" class="mt-1 block w-full text-xs file:mr-3 file:rounded file:border-0 file:bg-zinc-100 file:px-3 file:py-2 file:text-xs file:font-semibold" /></label>
+            <input id="verComment" placeholder="Was hat sich geändert? (optional)" maxlength="500" class="mt-2 w-full border-zinc-200 rounded text-sm focus:ring-0" />
+            <button id="verGo" type="button" class="mt-2 border border-zinc-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50 disabled:opacity-50" disabled>Version hochladen</button>
+            <div id="verBar" class="ih-bar mt-2 hidden"><i></i></div>
+          </div>
+        </div>
+      </section>
+      <section class="bg-white border border-zinc-100 rounded-lg card-shadow">
+        <div class="px-5 py-4 border-b border-zinc-100"><h3 class="text-xs font-bold uppercase tracking-widest">Versionen</h3></div>
+        <div id="versions" class="divide-y divide-zinc-50"></div>
+      </section>
+      <section id="logCard" class="hidden bg-white border border-zinc-100 rounded-lg card-shadow">
+        <div class="px-5 py-4 border-b border-zinc-100"><h3 class="text-xs font-bold uppercase tracking-widest">Verlauf</h3></div>
+        <div id="logList" class="divide-y divide-zinc-50 max-h-[420px] overflow-y-auto"></div>
+      </section>
+    </div>
+  </div>
+
+</div>
+</main>
+
+<script src="assets/js/intraht.js?v=9f6bf0e4"></script>
+<script src="assets/js/dms.js?v=33f0c69e"></script>
+<script>
+const { esc, CONF } = Dms;
+const $ = (id) => document.getElementById(id);
+let meta = null, cats = [], doc = null, users = [], departments = [];
+const id = Number(Dms.qs().id) || 0;
+
+function notice(msg, kind) {
+  const n = $("notice");
+  n.textContent = msg; n.classList.remove("hidden");
+  n.className = "mb-4 text-sm border px-4 py-3 rounded-lg " + (kind === "error" ? "border-red-200 bg-red-50 text-red-700" : "border-green-200 bg-green-50 text-green-700");
+  if (kind !== "error") setTimeout(() => n.classList.add("hidden"), 3500);
+}
+
+function renderHead() {
+  $("docTitle").textContent = doc.title;
+  document.title = "IntraHT | " + doc.title;
+  $("docBadges").innerHTML = Dms.confPill(doc.confidentiality)
+    + (doc.status === "inbox" ? Dms.pill("Eingang – noch nicht abgelegt", "bg-blue-50 text-blue-700 border border-blue-200") : "")
+    + (doc.status === "trashed" ? Dms.pill("Im Papierkorb", "bg-zinc-100 text-zinc-500") : "")
+    + Dms.expiryPill(doc.expires_at)
+    + Dms.pill(doc.department_name, "bg-zinc-100 text-zinc-600");
+  $("levelInfo").textContent = "Ihre Berechtigung: " + (Dms.LEVELS[doc.level] || "–");
+  const act = [];
+  if (doc.status === "trashed" && doc.can_manage) {
+    act.push(`<button id="restoreBtn" class="border border-zinc-200 bg-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50">Wiederherstellen</button>`);
+    act.push(`<button id="purgeBtn" class="border border-red-200 text-red-700 bg-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-50">Endgültig löschen</button>`);
+  } else if (doc.can_manage) {
+    act.push(`<button id="trashBtn" class="border border-zinc-200 bg-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50 flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">delete</span>In den Papierkorb</button>`);
+  }
+  $("docActions").innerHTML = act.join("");
+}
+
+function renderForm() {
+  const edit = doc.can_edit && doc.status !== "trashed";
+  $("fTitle").value = doc.title;
+  const depOpts = departments.filter((d) => d.upload === "direct" || d.id === doc.department_id);
+  $("fDept").innerHTML = depOpts.map((d) => `<option value="${d.id}" ${d.id === doc.department_id ? "selected" : ""}>${esc(d.name)}</option>`).join("");
+  $("fCat").innerHTML = Dms.catOptions(cats, doc.category_id || "", { empty: "Ohne Kategorie" });
+  if (doc.category_id && !cats.some((c) => c.id === doc.category_id)) $("fCat").insertAdjacentHTML("afterbegin", `<option value="${doc.category_id}" selected>${esc(doc.category_name || "Kategorie")}</option>`);
+  $("fConf").innerHTML = [1, 2, 3, 4].map((k) => `<option value="${k}" ${doc.confidentiality === k ? "selected" : ""}>${CONF[k].label} – ${CONF[k].hint}</option>`).join("");
+  $("fDir").value = doc.direction || "";
+  $("fDate").value = doc.document_date || ""; $("fExpires").value = doc.expires_at || "";
+  $("fParty").value = doc.counterparty || ""; $("fRef").value = doc.reference_no || "";
+  $("fTags").value = (doc.tags || []).join(", "); $("fDesc").value = doc.description || "";
+  for (const el of $("metaForm").querySelectorAll("input, select, textarea")) el.disabled = !edit;
+  $("fConf").disabled = !(edit && doc.can_manage);
+  $("fDept").disabled = !edit || depOpts.length < 2;
+  $("saveBtn").classList.toggle("hidden", !edit);
+  $("fileBtn").classList.toggle("hidden", !(edit && doc.status === "inbox"));
+  $("saveHint").textContent = edit ? (doc.can_manage ? "" : "Die Vertraulichkeit kann nur mit „Verwalten“ geändert werden.") : (doc.status === "trashed" ? "Dokument liegt im Papierkorb." : "Sie dürfen dieses Dokument nur lesen.");
+}
+
+function renderFile() {
+  const f = doc.file;
+  $("fileIcon").textContent = Dms.fileIcon(f && f.mime);
+  $("fileName").textContent = f ? f.name : "–";
+  $("fileMeta").textContent = f ? Dms.fmtSize(f.size) + " · " + f.mime : "";
+  const b = [];
+  if (doc.previewable) b.push(`<a target="_blank" rel="noopener" href="api/document_download.php?id=${doc.id}&inline=1" class="flex items-center gap-1 bg-black text-white px-4 py-2 rounded-lg text-sm font-semibold"><span class="material-symbols-outlined text-[18px]">visibility</span>Ansehen</a>`);
+  if (doc.can_download) b.push(`<a href="api/document_download.php?id=${doc.id}" class="flex items-center gap-1 border border-zinc-200 bg-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-zinc-50"><span class="material-symbols-outlined text-[18px]">download</span>Herunterladen</a>`);
+  if (!b.length) b.push('<p class="text-xs text-zinc-500">Mit der Berechtigung „Ansehen“ ist bei diesem Dateityp keine Vorschau möglich.</p>');
+  $("fileActions").innerHTML = b.join("");
+  $("uploadVersion").classList.toggle("hidden", !(doc.can_edit && doc.status !== "trashed"));
+  $("versions").innerHTML = (doc.versions || []).map((v) => `
+    <div class="px-5 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0"><p class="text-sm font-semibold">Version ${v.version_no}</p>
+        <p class="text-xs text-zinc-500 break-words">${esc(v.original_name)} · ${Dms.fmtSize(v.size)}</p>
+        <p class="text-xs text-zinc-400">${Dms.fmtDateTime(v.created_at)} · ${esc((v.uploader || "").trim())}${v.comment ? " · " + esc(v.comment) : ""}</p></div>
+      ${doc.can_download ? `<a href="api/document_download.php?id=${doc.id}&version=${v.version_no}" class="w-10 h-10 flex items-center justify-center rounded hover:bg-zinc-100 flex-shrink-0" aria-label="Version ${v.version_no} herunterladen"><span class="material-symbols-outlined text-[20px]">download</span></a>` : ""}
+    </div>`).join("");
+}
+
+async function loadAcl() {
+  if (!doc.can_manage) { $("aclCard").classList.add("hidden"); return; }
+  $("aclCard").classList.remove("hidden");
+  const base = { 1: "Alle Mitarbeiter dürfen das Dokument herunterladen.", 2: "Mitglieder des Bereichs und die Leitung haben Zugriff.", 3: "Nur Leitung, Geschäftsführung und ausdrücklich Benannte haben Zugriff.", 4: "Nur der Eigentümer und ausdrücklich Benannte haben Zugriff. Auch die Geschäftsführung nicht automatisch." };
+  $("aclBase").textContent = "Grundregel (" + CONF[doc.confidentiality].label + "): " + base[doc.confidentiality] + " Der Eigentümer hat immer vollen Zugriff.";
+  const r = await Intraht.Api.get("api/document_acl.php?document_id=" + id);
+  $("aclList").innerHTML = r.acl.length ? r.acl.map((a) => `
+    <div class="py-2.5 flex items-center justify-between gap-2">
+      <div class="min-w-0"><p class="text-sm font-semibold truncate">${esc(a.name)} ${a.principal_type === "department" ? Dms.pill("Bereich", "bg-zinc-100 text-zinc-600") : ""}${a.external ? " " + Dms.pill("extern", "bg-amber-50 text-amber-700 border border-amber-200") : ""}</p>
+        <p class="text-xs ${a.expired ? "text-red-600" : "text-zinc-500"}">${a.level_name}${a.expires_at ? " · bis " + Dms.fmtDate(a.expires_at) + (a.expired ? " (abgelaufen)" : "") : " · unbefristet"} · von ${esc(a.granted_by)}</p></div>
+      <button type="button" data-acl-del="${a.id}" class="w-10 h-10 rounded hover:bg-zinc-100 flex-shrink-0" aria-label="Freigabe entziehen"><span class="material-symbols-outlined text-[20px] text-zinc-500">person_remove</span></button>
+    </div>`).join("") : '<p class="text-sm text-zinc-400 py-2">Keine Einzelfreigaben.</p>';
+}
+function fillAclWho() {
+  if ($("aclType").value === "department") {
+    $("aclWho").innerHTML = departments.map((d) => `<option value="${d.id}">${esc(d.name)}</option>`).join("");
+  } else {
+    $("aclWho").innerHTML = users.map((u) => `<option value="${u.id}">${esc(u.name)}${u.external ? " (extern)" : ""}</option>`).join("");
+  }
+}
+
+async function loadLog() {
+  if (!doc.can_manage) { $("logCard").classList.add("hidden"); return; }
+  $("logCard").classList.remove("hidden");
+  const r = await Intraht.Api.get("api/document_log.php?limit=30&document_id=" + id);
+  $("logList").innerHTML = r.log.map((l) => `
+    <div class="px-5 py-2.5"><p class="text-sm"><span class="font-semibold">${esc(l.user_name || "–")}</span> <span class="${l.action === "denied" ? "text-red-600" : "text-zinc-600"}">${esc(Dms.ACTIONS[l.action] || l.action)}</span></p>
+      <p class="text-xs text-zinc-400">${Dms.fmtDateTime(l.created_at)}${l.detail ? " · " + esc(l.detail) : ""}</p></div>`).join("") || '<p class="px-5 py-3 text-sm text-zinc-400">Noch keine Einträge.</p>';
+}
+
+function renderAll() { renderHead(); renderForm(); renderFile(); }
+async function reload() {
+  const r = await Intraht.Api.get("api/documents.php?id=" + id);
+  doc = r.document;
+  renderAll();
+  await Promise.all([loadAcl(), loadLog()]);
+}
+
+/* ---------- Aktionen ---------- */
+function formData() {
+  return { title: $("fTitle").value.trim(), description: $("fDesc").value, category_id: $("fCat").value ? Number($("fCat").value) : null,
+    direction: $("fDir").value || null, document_date: $("fDate").value || null, expires_at: $("fExpires").value || null,
+    counterparty: $("fParty").value, reference_no: $("fRef").value,
+    tags: $("fTags").value.split(",").map((t) => t.trim()).filter(Boolean) };
+}
+$("metaForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const body = formData();
+  if (Number($("fDept").value) !== doc.department_id) body.department_id = Number($("fDept").value);
+  if (doc.can_manage && Number($("fConf").value) !== doc.confidentiality) {
+    if (Number($("fConf").value) === 4 && !confirm("„Streng vertraulich“: Nur Sie und ausdrücklich Benannte haben danach Zugriff. Fortfahren?")) return;
+    body.confidentiality = Number($("fConf").value);
+  }
+  try { await Intraht.Api.put("api/documents.php?id=" + id, body); await reload(); notice("Gespeichert.", "ok"); }
+  catch (err) { notice(err.message, "error"); }
+});
+$("fCat").addEventListener("change", () => {
+  const c = cats.find((x) => String(x.id) === $("fCat").value);
+  if (c && doc.can_manage && doc.status === "inbox") $("fConf").value = String(c.default_confidentiality);
+});
+$("fileBtn").addEventListener("click", async () => {
+  if (!$("fCat").value) { notice("Bitte zuerst eine Kategorie wählen, dann ablegen.", "error"); $("fCat").focus(); return; }
+  try {
+    const body = formData(); body.status = "active";
+    if (doc.can_manage && Number($("fConf").value) !== doc.confidentiality) body.confidentiality = Number($("fConf").value);
+    await Intraht.Api.put("api/documents.php?id=" + id, body); await reload(); notice("Dokument abgelegt.", "ok");
+  } catch (err) { notice(err.message, "error"); }
+});
+$("docActions").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  try {
+    if (b.id === "trashBtn") { if (!confirm("Dokument in den Papierkorb verschieben?")) return; await Intraht.Api.del("api/documents.php?id=" + id); await reload(); notice("Im Papierkorb.", "ok"); }
+    if (b.id === "restoreBtn") { await Intraht.Api.put("api/documents.php?id=" + id + "&action=restore", {}); await reload(); notice("Wiederhergestellt.", "ok"); }
+    if (b.id === "purgeBtn") { if (!confirm("Dokument ENDGÜLTIG löschen? Das kann nicht rückgängig gemacht werden.")) return; await Intraht.Api.del("api/documents.php?id=" + id + "&permanent=1"); location.href = "dokumente.html"; }
+  } catch (err) { notice(err.message, "error"); }
+});
+$("aclType").addEventListener("change", fillAclWho);
+$("aclForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const r = await Intraht.Api.post("api/document_acl.php", { document_id: id, principal_type: $("aclType").value, principal_id: Number($("aclWho").value), level: Number($("aclLevel").value), expires_at: $("aclUntil").value || null });
+    await loadAcl(); await loadLog(); notice("Freigabe gespeichert.", "ok");
+  } catch (err) { notice(err.message, "error"); }
+});
+$("aclList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-acl-del]"); if (!b) return;
+  if (!confirm("Freigabe entziehen?")) return;
+  try { await Intraht.Api.del("api/document_acl.php?id=" + b.dataset.aclDel); await reload(); notice("Freigabe entzogen.", "ok"); }
+  catch (err) { notice(err.message, "error"); }
+});
+$("verFile").addEventListener("change", () => { $("verGo").disabled = !$("verFile").files.length; });
+$("verGo").addEventListener("click", async () => {
+  const f = $("verFile").files[0]; if (!f) return;
+  const fd = new FormData(); fd.append("file", f); fd.append("document_id", String(id)); if ($("verComment").value.trim()) fd.append("comment", $("verComment").value.trim());
+  $("verBar").classList.remove("hidden"); $("verGo").disabled = true;
+  const r = await Dms.upload(fd, (p) => { $("verBar").firstElementChild.style.width = Math.round(p * 100) + "%"; });
+  $("verBar").classList.add("hidden");
+  if (r.ok) { $("verFile").value = ""; $("verComment").value = ""; await reload(); notice("Neue Version hochgeladen.", "ok"); }
+  else { notice(r.data.message || "Upload fehlgeschlagen", "error"); $("verGo").disabled = false; }
+});
+
+(async function start() {
+  if (!id) { location.href = "dokumente.html"; return; }
+  try {
+    const r = await Dms.init();
+    meta = r.meta; departments = meta.departments || [];
+    cats = meta.me.is_external ? [] : (await Intraht.Api.get("api/categories.php")).categories;
+    try { users = (await Intraht.Api.get("api/users.php?share=1")).users; } catch { users = []; }
+    await reload();
+    fillAclWho();
+  } catch (e) {
+    $("docTitle").textContent = "Dokument nicht verfügbar";
+    notice(e.message, "error");
+  }
+})();
+</script>
+
+</body>
+</html>

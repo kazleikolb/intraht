@@ -226,12 +226,13 @@
   const NAV = [
     { href: "dashboard.html", icon: "dashboard_customize", label: "Dashboard" },
     { href: "weeklies.html", icon: "event_upcoming", label: "Weeklies" },
-    { href: "tasks.html", icon: "assignment_turned_in", label: "Aufgaben" }
+    { href: "tasks.html", icon: "assignment_turned_in", label: "Aufgaben" },
+    { href: "dokumente.html", icon: "folder_open", label: "Dokumente" }
   ];
 
   function mountBottomNav() {
     if (!document.querySelector("aside.fixed") || document.querySelector(".ih-bottom-nav")) return;
-    const page = location.pathname.split("/").pop() || "index.html";
+    const page = (location.pathname.split("/").pop() || "index.html").replace(/^dokument\.html$/, "dokumente.html").replace(/^ablage-verwalten\.html$/, "dokumente.html");
     const nav = document.createElement("nav");
     nav.className = "ih-bottom-nav";
     nav.setAttribute("aria-label", "Hauptnavigation");
