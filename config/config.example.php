@@ -11,4 +11,5 @@ return [
     'mail_from' => 'noreply@example.de', // Absender, Domain muss zu IONOS-Postfach/Domain passen
     'mail_from_name' => 'IntraHT',
     'mail_debug' => false,             // true: Mails nur ins Fehlerlog schreiben (Entwicklung)
+    'setup_token' => '',               // nur für die Ersteinrichtung: mind. 16 zufällige Zeichen, danach wieder entfernen
 ];
